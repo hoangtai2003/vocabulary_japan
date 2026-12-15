@@ -82,7 +82,7 @@ function renderBlock(block: Block, index: number, activeBlank: number | null | u
     );
   }
   return (
-    <div key={index} className="overflow-x-auto">
+    <div key={index} className="relative overflow-x-auto">
       {/* Ô không ngắt dòng; bảng rộng hơn màn hình điện thoại thì cuộn ngang trong khung. */}
       <table className="w-max min-w-full border-collapse text-[0.95em]">
         {block.header && (

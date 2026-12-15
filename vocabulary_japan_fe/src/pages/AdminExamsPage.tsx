@@ -201,7 +201,7 @@ function MondaiTypesModal({ onClose }: { onClose: () => void }) {
         <ErrorState title="Chưa tải được danh sách dạng" onRetry={() => void types.refetch()} />
       ) : (
         <div className="flex flex-col gap-3">
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-rule text-left text-ink-muted">
@@ -342,7 +342,7 @@ export default function AdminExamsPage() {
     );
   } else {
     content = (
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[720px] text-sm">
           <caption className="sr-only">Danh sách đề thi</caption>
           <thead>

@@ -139,7 +139,7 @@ function ScoreChart({ attempts }: { attempts: ExamStats['attempts'] }) {
 function ByTypeTable({ rows }: { rows: ExamStats['by_type'] }) {
   return (
     <ChartCard title="Theo dạng câu hỏi" description="Dạng yếu nhất ở trên cùng. Thời gian chuẩn = thời gian phần thi ÷ số câu.">
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[520px] text-sm">
           <caption className="sr-only">Tỷ lệ đúng và thời gian mỗi câu theo dạng mondai</caption>
           <thead>

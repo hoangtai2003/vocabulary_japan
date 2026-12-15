@@ -136,7 +136,7 @@ export function WeeklyChart({ weeks }: { weeks: WeeklyStatsItem[] }) {
       </ul>
 
       {showTable ? (
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full text-sm">
             <caption className="sr-only">Số từ mới và lượt ôn theo tuần</caption>
             <thead>

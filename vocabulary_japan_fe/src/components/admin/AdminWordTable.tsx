@@ -61,7 +61,7 @@ export function AdminWordTable({
     });
 
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-card)] border border-rule bg-surface">
+    <div className="relative overflow-x-auto rounded-[var(--radius-card)] border border-rule bg-surface">
       <table
         className={cn(
           'w-full min-w-[760px] text-left text-sm transition-opacity',
