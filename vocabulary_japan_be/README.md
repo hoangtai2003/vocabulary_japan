@@ -52,6 +52,7 @@ Xem chú thích đầy đủ trong `.env.example`. Server kiểm tra mọi biế
 | Biến | Mặc định | Ghi chú |
 |---|---|---|
 | `DATABASE_URL` | (bắt buộc) | PostgreSQL |
+| `DATABASE_POOL_MAX` | `10` | số kết nối DB tối đa; bắt buộc đặt `1` khi dùng `prisma dev` thay cho Docker (chỉ có một phiên DB, nhiều kết nối sẽ gây lỗi 500/401 ngẫu nhiên) |
 | `DATABASE_URL_TEST` | `…@localhost:5433/jpvocab_test` | chỉ dùng khi chạy test |
 | `PORT` | `4000` | |
 | `HOST` | mọi địa chỉ | để trống trong Docker (container chỉ nằm trong mạng nội bộ của compose) |

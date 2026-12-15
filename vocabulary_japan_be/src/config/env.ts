@@ -16,6 +16,8 @@ const envSchema = z
     /** Địa chỉ lắng nghe; bỏ trống = mọi địa chỉ (production trong Docker để trống). */
     HOST: z.string().optional(),
     DATABASE_URL: z.string().url({ error: 'Phải là URL PostgreSQL, ví dụ postgresql://user:pass@localhost:5432/db' }),
+    /** Số kết nối tối đa trong pool (mặc định của `pg` là 10); `prisma dev` chỉ có một phiên nên phải đặt 1. */
+    DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(100).default(10),
     CORS_ORIGIN: z.string().url({ error: 'Phải là URL, ví dụ http://localhost:5173' }),
     SESSION_TTL_DAYS: z.coerce.number().int().min(1).max(365).default(30),
     COOKIE_SECURE: booleanString.default(false),

@@ -7,7 +7,7 @@ import { PrismaClient } from '../generated/prisma/client.ts';
  * @prisma/adapter-pg dùng gói `pg` để kết nối PostgreSQL.
  */
 export function createPrismaClient(connectionString: string): PrismaClient {
-  return new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
+  return new PrismaClient({ adapter: new PrismaPg({ connectionString, max: env.DATABASE_POOL_MAX }) });
 }
 
 /** Một PrismaClient dùng chung cho cả app. */
