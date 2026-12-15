@@ -16,7 +16,8 @@ export function TodayWordList({ words }: { words: WordWithState[] }) {
                 <span className="block font-jp text-xs text-ink-muted">{word.kana}</span>
               )}
             </div>
-            <p className={`min-w-0 flex-1 truncate ${learned ? 'text-ink-muted' : ''}`}>
+            {/* Nghĩa xuống dòng thay vì cắt "…", để đọc được đủ trên màn hẹp. */}
+            <p className={`min-w-0 flex-1 break-words ${learned ? 'text-ink-muted' : ''}`}>
               {primaryMeaning(word)}
             </p>
             {learned ? (

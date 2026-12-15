@@ -1,6 +1,6 @@
 import { env } from '../../config/env.ts';
 import { prisma } from '../../db/prisma.ts';
-import { addDays, diffInCalendarDays, endOfDay, isDateKey, parseDateKey, startOfWeek, toDateKey } from '../../domain/dates.ts';
+import { addDays, diffInCalendarDays, isDateKey, parseDateKey, startOfWeek, toDateKey } from '../../domain/dates.ts';
 import { computeStreak } from '../../domain/streak.ts';
 import type { User } from '../../generated/prisma/client.ts';
 import { ApiError } from '../../utils/ApiError.ts';
@@ -15,14 +15,14 @@ import { MAX_CALENDAR_DAYS } from './schemas.ts';
 export async function getOverview(user: User, now = new Date()) {
   const tz = env.APP_TIMEZONE;
   const todayKey = toDateKey(now, tz);
-  const dayEnd = endOfDay(now, tz);
 
   const [activeDays, totalLearned, mastered, dueToday, todayCounts] = await prisma.$transaction([
     // Các ngày có ít nhất 1 lượt chấm (DISTINCT local_date) — đủ để tính streak.
     prisma.reviewLog.findMany({ where: { userId: user.id }, distinct: ['localDate'], select: { localDate: true } }),
     prisma.userWord.count({ where: { userId: user.id, firstLearnedAt: { not: null } } }),
     prisma.userWord.count({ where: { userId: user.id, status: 'mastered' } }),
-    prisma.userWord.count({ where: { userId: user.id, status: { not: 'new' }, dueAt: { lte: dayEnd } } }),
+    // Đến hạn tính tới thời điểm hiện tại, giống GET /reviews/due (API_CONTRACT.md phụ lục D).
+    prisma.userWord.count({ where: { userId: user.id, status: { not: 'new' }, dueAt: { lte: now } } }),
     prisma.reviewLog.groupBy({
       by: ['isNew'],
       where: { userId: user.id, localDate: todayKey },
@@ -40,6 +40,11 @@ export async function getOverview(user: User, now = new Date()) {
     const row = todayCounts.find((r) => r.isNew === isNew);
     return typeof row?._count === 'object' ? (row._count._all ?? 0) : 0;
   };
+  // Mục tiêu hôm nay là mục tiêu đã chốt cùng danh sách từ mới (đổi giữa ngày chỉ áp dụng từ mai).
+  const daily = await prisma.dailyNewWord.findUnique({
+    where: { userId_localDate: { userId: user.id, localDate: todayKey } },
+    select: { goal: true },
+  });
 
   return {
     streak_days: streak.current,
@@ -50,7 +55,7 @@ export async function getOverview(user: User, now = new Date()) {
     today: {
       new_learned: countToday(true),
       reviewed: countToday(false),
-      goal: user.dailyGoal,
+      goal: daily?.goal ?? user.dailyGoal,
     },
   };
 }

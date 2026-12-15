@@ -22,7 +22,7 @@ import {
   readJson,
   requireUser,
 } from './http';
-import { allWordsWithState, learnedOn, todayWordIds, userStates, withState } from './shared';
+import { allWordsWithState, learnedOn, todayList, userStates, withState } from './shared';
 
 const LEVEL_ORDER: Record<JlptLevel, number> = { N5: 0, N4: 1, N3: 2 };
 
@@ -44,17 +44,19 @@ export const wordsHandlers = [
       const now = new Date();
       const result = updateDb((db) => {
         const user = requireUser(db);
-        const ids = todayWordIds(db, user, now);
+        const list = todayList(db, user, now);
         const states = userStates(db, user.id);
         const byId = new Map(db.words.map((w) => [w.id, w]));
+        const learned = new Set(learnedOn(db, user.id, toDateKey(now)));
         return {
           date: toDateKey(now),
-          goal: user.settings.daily_goal,
-          new_words: ids.flatMap((id) => {
+          goal: list.goal,
+          level: list.level,
+          new_words: list.word_ids.flatMap((id) => {
             const word = byId.get(id);
             return word ? [withState(word, states)] : [];
           }),
-          learned_today: new Set(learnedOn(db, user.id, toDateKey(now))).size,
+          learned_today: list.word_ids.filter((id) => learned.has(id)).length,
         };
       });
       return HttpResponse.json(result);

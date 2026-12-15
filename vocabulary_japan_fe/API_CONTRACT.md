@@ -77,7 +77,7 @@ Không cần đăng nhập. Dùng để kiểm tra server khi deploy (thêm theo
 
 | Method | Đường dẫn             | Body / Query                                                       | Trả về                                                              |
 | ------ | --------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| GET    | `/words/today`        |                                                                    | `{ date, goal, new_words: WordWithState[], learned_today: number }` |
+| GET    | `/words/today`        |                                                                    | `{ date, goal, level, new_words: WordWithState[], learned_today: number }` |
 | GET    | `/words`              | `level, topic, q, favorite, status, page, page_size` (mặc định 20) | Phân trang `WordWithState`                                          |
 | GET    | `/words/:id`          |                                                                    | `WordWithState`                                                     |
 | GET    | `/topics`             |                                                                    | `Topic[]`                                                           |
@@ -218,7 +218,7 @@ Những điểm hợp đồng gốc chưa nói rõ. Mock (`src/test/mock/handler
 
 ### A. Phần mở rộng so với hợp đồng gốc
 
-1. **`GET /reviews/due` trả thêm `next_due_at: string | null`**: `due_at` sớm nhất của các thẻ chưa đến hạn hôm nay. Trang Ôn tập cần trường này cho trạng thái rỗng ("Lần ôn tiếp theo: thứ Sáu"), vì hợp đồng gốc không có cách nào khác để biết.
+1. **`GET /reviews/due` trả thêm `next_due_at: string | null`**: `due_at` sớm nhất của các thẻ chưa đến hạn (xem phụ lục D). Trang Ôn tập cần trường này cho trạng thái rỗng ("Lần ôn tiếp theo: thứ Sáu"), vì hợp đồng gốc không có cách nào khác để biết.
 2. **`GET /admin/words` nhận thêm `sort` và `order`**, để bảng Quản trị sắp xếp theo cột trên toàn bộ dữ liệu, không chỉ trong trang hiện tại.
    - `sort` ∈ `id | kanji | kana | romaji | level | type | topic_id`, mặc định `id`.
    - `order` ∈ `asc | desc`, mặc định `asc`.
@@ -243,9 +243,9 @@ Những điểm hợp đồng gốc chưa nói rõ. Mock (`src/test/mock/handler
   - `q` tìm trong kanji, kana, romaji và mọi nghĩa tiếng Việt. Không phân biệt hoa thường và dấu tiếng Việt (xem `src/utils/normalize.ts`).
 - `GET /words/today`:
   - `date` là ngày hiện tại dạng YYYY-MM-DD.
-  - Danh sách được chốt cho cả ngày. Chỉ tính lại khi người dùng đổi `daily_goal` hoặc `level` giữa ngày; khi đó các từ đã học hôm nay được giữ lại, rồi bổ sung cho đủ mục tiêu.
+  - Danh sách được chốt cho cả ngày, cùng với `goal` và `level` dùng khi chọn. Đổi `daily_goal` hoặc `level` giữa ngày **chỉ áp dụng từ ngày mai**: hôm nay vẫn trả đúng danh sách, `goal` và `level` đã chốt (có thể khác cài đặt hiện tại). Giao diện hiển thị tiến độ và nhãn cấp độ theo hai giá trị này.
   - `new_words` gồm cả từ đã học hôm nay, với trạng thái mới, để giao diện đánh dấu "đã học".
-  - `learned_today` là số từ được chấm lần đầu trong hôm nay.
+  - `learned_today` là số từ trong danh sách hôm nay được chấm lần đầu trong hôm nay.
 - `DELETE /admin/words/:id` xóa luôn trạng thái của từ đó ở mọi người dùng.
 - `POST` và `PUT /admin/words`:
   - `topic_id` không tồn tại → 400 `VALIDATION_ERROR`, `fields.topic_id = "Chủ đề không tồn tại"`.
@@ -255,6 +255,8 @@ Những điểm hợp đồng gốc chưa nói rõ. Mock (`src/test/mock/handler
 
 - `quality` là số nguyên 0–5; ngoài khoảng này trả 400. Giao diện chỉ gửi 1, 3, 4, 5.
 - Mỗi lần chấm được ghi vào lịch sử với `was_new = true` nếu trước đó từ có `status = new`.
+- Từ **đến hạn** (`GET /reviews/due`, `due_today` của `/stats/overview`, huy hiệu menu Ôn tập): `status ≠ new` và `due_at ≤ thời điểm hiện tại`. Từ chấm Quên (đến hạn sau 10 phút) chỉ được tính khi đủ 10 phút; từ có `interval_days ≥ 1` đến hạn từ 00:00 ngày đó nên được tính cả ngày.
+- `next_due_at` là `due_at` sớm nhất của các thẻ chưa đến hạn (`due_at > thời điểm hiện tại`).
 
 ### E. Quiz
 

@@ -16,7 +16,7 @@ async function assertPassword(user: User, password: string, field: string) {
   }
 }
 
-/** PUT /me/settings. Đổi daily_goal hoặc level giữa ngày: /words/today tự tính lại ở lần gọi sau. */
+/** PUT /me/settings. Đổi daily_goal hoặc level giữa ngày chỉ áp dụng từ ngày mai: /words/today giữ danh sách đã chốt. */
 export async function updateSettings(userId: string, input: z.infer<typeof settingsSchema>) {
   return prisma.user.update({
     where: { id: userId },

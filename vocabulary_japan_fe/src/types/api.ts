@@ -62,7 +62,9 @@ export interface UserResponse {
 export interface TodayResponse {
   /** YYYY-MM-DD */
   date: string;
+  /** Mục tiêu và cấp độ đã chốt cho hôm nay; đổi cài đặt giữa ngày chỉ áp dụng từ ngày mai. */
   goal: number;
+  level: JlptLevel;
   new_words: WordWithState[];
   learned_today: number;
 }

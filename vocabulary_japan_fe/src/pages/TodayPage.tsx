@@ -77,9 +77,9 @@ export default function TodayPage() {
     );
   }
 
-  const { date, goal, new_words: words, learned_today: learnedToday } = today.data;
+  // goal và level lấy từ danh sách đã chốt hôm nay, không lấy cài đặt hiện tại.
+  const { date, goal, level, new_words: words, learned_today: learnedToday } = today.data;
   const remaining = words.filter((w) => w.status === 'new').length;
-  const level = user?.settings.level ?? 'N5';
   const goalReached = remaining === 0 && words.length > 0;
 
   return (
