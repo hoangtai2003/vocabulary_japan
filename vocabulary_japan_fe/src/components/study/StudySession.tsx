@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { useGradeWord } from '@/hooks/queries/useReviews';
 import { useTopics } from '@/hooks/queries/useWords';
-import { completedCount, useSessionStore, type SessionKind } from '@/stores/sessionStore';
+import { completedCount, currentPosition, useSessionStore, type SessionKind } from '@/stores/sessionStore';
 import type { Quality } from '@/types/api';
 import type { WordWithState } from '@/types/word';
 import { cn } from '@/utils/cn';
@@ -61,6 +61,7 @@ export function StudySession({ kind, title, words, note }: StudySessionProps) {
   if (!current) return <SessionSummary kind={kind} firstGrades={firstGrades} />;
 
   const done = completedCount({ queue, total });
+  const position = currentPosition({ queue, total, firstGrades });
   const busy = grade.isPending || stamp !== null;
 
   const handleGrade = async (quality: Quality) => {
@@ -121,7 +122,7 @@ export function StudySession({ kind, title, words, note }: StudySessionProps) {
           valueText={`Đã xong ${done} trên ${total} thẻ`}
         />
         <p className="shrink-0 text-sm tabular-nums text-ink-muted" aria-hidden="true">
-          {Math.min(done + 1, total)} / {total}
+          {position} / {total}
         </p>
       </div>
 
@@ -144,7 +145,7 @@ export function StudySession({ kind, title, words, note }: StudySessionProps) {
         topicName={topicName}
         busy={busy}
         stamp={stamp}
-        positionLabel={`Thẻ ${Math.min(done + 1, total)} trên ${total}${current.requeued ? ', ôn lại' : ''}`}
+        positionLabel={`Thẻ ${position} trên ${total}${current.requeued ? ', ôn lại' : ''}`}
       />
       {current.requeued && (
         <p className="text-center text-sm text-ink-muted">Thẻ này quay lại vì bạn chọn "Quên".</p>
