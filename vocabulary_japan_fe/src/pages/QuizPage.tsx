@@ -109,7 +109,11 @@ export default function QuizPage() {
     content = (
       <QuizSetup
         value={config}
-        onChange={setConfig}
+        onChange={(next) => {
+          // Lỗi cũ (vd "cấp N3 chưa đủ từ") không còn đúng khi đã đổi cấu hình.
+          setConfig(next);
+          setSetupErrors({ message: null });
+        }}
         onStart={start}
         starting={startQuiz.isPending}
         fieldErrors={setupErrors.fields}
