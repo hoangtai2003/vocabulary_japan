@@ -250,6 +250,7 @@ Những điểm hợp đồng gốc chưa nói rõ. Mock (`src/test/mock/handler
 - `POST` và `PUT /admin/words`:
   - `topic_id` không tồn tại → 400 `VALIDATION_ERROR`, `fields.topic_id = "Chủ đề không tồn tại"`.
   - Trùng `(kanji, kana, level)` với một từ khác (hai kanji rỗng coi là bằng nhau) → 400 `VALIDATION_ERROR`, `fields.kana = "Từ này đã có trong dữ liệu"`. Sửa một từ mà giữ nguyên nội dung thì không tính là trùng với chính nó.
+  - Câu ví dụ là tùy chọn: bốn trường `example_jp`, `example_kana`, `example_romaji`, `example_vi` để trống cả bốn (chuỗi rỗng `""`) hoặc nhập đủ cả bốn. Nhập một phần → 400 `VALIDATION_ERROR`, `fields.<trường còn trống> = "Nhập …"`. Từ không có câu ví dụ được trả về với cả bốn trường là `""`; giao diện không hiện khung ví dụ.
 
 ### D. Ôn tập
 
