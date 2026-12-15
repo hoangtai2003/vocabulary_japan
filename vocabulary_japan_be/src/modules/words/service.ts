@@ -90,10 +90,10 @@ export const setNote = (userId: string, wordId: string, note: string) => updateU
 /**
  * GET /words/today (prompt mục 3.2, 5.3).
  *
- * Lần gọi đầu tiên trong ngày (theo APP_TIMEZONE) chọn danh sách bằng selectTodayWords và lưu vào
- * daily_new_words; các lần sau trả lại đúng danh sách đó. Nếu người dùng đã đổi daily_goal hoặc
- * level giữa ngày, danh sách được tính lại, giữ các từ đã học hôm nay (API_CONTRACT.md phụ lục C,
- * giống mock frontend).
+ * Lần gọi đầu tiên trong ngày (theo APP_TIMEZONE) chọn danh sách bằng selectTodayWords theo
+ * daily_goal và level hiện tại, rồi lưu vào daily_new_words cùng goal, level đó. Các lần sau trả
+ * lại đúng danh sách, goal, level đã chốt: đổi cài đặt giữa ngày chỉ áp dụng từ ngày mai
+ * (API_CONTRACT.md phụ lục C, giống mock frontend).
  *
  * learned_today = số từ trong danh sách có first_learned_at trong hôm nay.
  */
@@ -102,35 +102,24 @@ export async function getToday(user: User, now = new Date()) {
   const localDate = toDateKey(now, tz);
   const dayStart = startOfDay(now, tz);
   const dayEnd = endOfDay(now, tz);
-  const level = user.level;
-  const goal = user.dailyGoal;
-
-  const learnedTodayIds = async (ids: string[]) => {
-    if (ids.length === 0) return new Set<string>();
-    const rows = await prisma.userWord.findMany({
-      where: { userId: user.id, wordId: { in: ids }, firstLearnedAt: { gte: dayStart, lte: dayEnd } },
-      select: { wordId: true },
-    });
-    return new Set(rows.map((r) => r.wordId));
-  };
 
   let daily = await prisma.dailyNewWord.findUnique({ where: { userId_localDate: { userId: user.id, localDate } } });
 
-  if (!daily || daily.goal !== goal || daily.level !== level) {
-    const learned = daily ? await learnedTodayIds(daily.wordIds) : new Set<string>();
-    const keepIds = daily ? daily.wordIds.filter((id) => learned.has(id)) : [];
+  if (!daily) {
+    const level = user.level;
+    const goal = user.dailyGoal;
     const candidates = await prisma.word.findMany({ where: { level }, include: withUserState(user.id) });
     const wordIds = selectTodayWords({
       words: candidates.map((w) => toWordWithState(w, w.userWords[0])),
       level,
       goal,
-      keepIds,
     });
-    // upsert: hai request đầu ngày chạy song song không tạo trùng; bản ghi sau cùng thắng.
+    // upsert với update rỗng: hai request đầu ngày chạy song song không tạo trùng, và không ghi
+    // đè danh sách đã chốt; cả hai cùng trả về bản ghi được lưu trước.
     daily = await prisma.dailyNewWord.upsert({
       where: { userId_localDate: { userId: user.id, localDate } },
       create: { userId: user.id, localDate, wordIds, goal, level },
-      update: { wordIds, goal, level },
+      update: {},
     });
   }
 
@@ -141,7 +130,12 @@ export async function getToday(user: User, now = new Date()) {
     const word = byId.get(id);
     return word ? [toWordWithState(word, word.userWords[0])] : [];
   });
-  const learned = await learnedTodayIds(daily.wordIds);
+  const learnedToday =
+    daily.wordIds.length === 0
+      ? 0
+      : await prisma.userWord.count({
+          where: { userId: user.id, wordId: { in: daily.wordIds }, firstLearnedAt: { gte: dayStart, lte: dayEnd } },
+        });
 
-  return { date: localDate, goal, new_words: newWords, learned_today: learned.size };
+  return { date: localDate, goal: daily.goal, level: daily.level, new_words: newWords, learned_today: learnedToday };
 }

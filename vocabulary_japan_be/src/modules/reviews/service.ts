@@ -1,6 +1,6 @@
 import { env } from '../../config/env.ts';
 import { prisma } from '../../db/prisma.ts';
-import { endOfDay, toDateKey } from '../../domain/dates.ts';
+import { toDateKey } from '../../domain/dates.ts';
 import { applyGrade, type Quality } from '../../domain/srs.ts';
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { toSrsState, toWordWithState } from '../../serializers/word.ts';
@@ -8,13 +8,13 @@ import { ApiError } from '../../utils/ApiError.ts';
 
 /**
  * GET /reviews/due (prompt mục 5.3 + API_CONTRACT.md phụ lục A.1).
- * Cần ôn = từ có status ≠ new và due_at ≤ cuối ngày hôm nay (theo APP_TIMEZONE), quá hạn lâu nhất
- * trước. `total` là tổng số thẻ đến hạn (không bị cắt bởi limit). `next_due_at` là due_at sớm
- * nhất trong các thẻ chưa đến hạn hôm nay, để trang Ôn tập báo "Lần ôn tiếp theo".
+ * Cần ôn = từ có status ≠ new và due_at ≤ thời điểm hiện tại, quá hạn lâu nhất trước (API_CONTRACT.md
+ * phụ lục D): từ chấm Quên chỉ quay lại sau 10 phút; từ có interval ≥ 1 ngày đến hạn từ 00:00 nên
+ * được tính cả ngày. `total` là tổng số thẻ đến hạn (không bị cắt bởi limit). `next_due_at` là
+ * due_at sớm nhất trong các thẻ chưa đến hạn, để trang Ôn tập báo "Lần ôn tiếp theo".
  */
 export async function getDueReviews(userId: string, limit: number, now = new Date()) {
-  const dayEnd = endOfDay(now, env.APP_TIMEZONE);
-  const dueWhere: Prisma.UserWordWhereInput = { userId, status: { not: 'new' }, dueAt: { lte: dayEnd } };
+  const dueWhere: Prisma.UserWordWhereInput = { userId, status: { not: 'new' }, dueAt: { lte: now } };
 
   const [total, rows, next] = await prisma.$transaction([
     prisma.userWord.count({ where: dueWhere }),
@@ -25,7 +25,7 @@ export async function getDueReviews(userId: string, limit: number, now = new Dat
       take: limit,
     }),
     prisma.userWord.findFirst({
-      where: { userId, status: { not: 'new' }, dueAt: { gt: dayEnd } },
+      where: { userId, status: { not: 'new' }, dueAt: { gt: now } },
       orderBy: { dueAt: 'asc' },
       select: { dueAt: true },
     }),

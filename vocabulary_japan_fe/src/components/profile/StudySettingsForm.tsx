@@ -13,8 +13,8 @@ const THEME_LABELS: Record<ThemePreference, string> = {
 };
 
 function successMessage<K extends keyof UserSettings>(key: K, value: UserSettings[K]): string {
-  if (key === 'daily_goal') return `Đã đặt mục tiêu ${value} từ mới mỗi ngày.`;
-  if (key === 'level') return `Đã chuyển sang học từ ${value}.`;
+  if (key === 'daily_goal') return `Đã đặt mục tiêu ${value} từ mới mỗi ngày, áp dụng từ ngày mai.`;
+  if (key === 'level') return `Sẽ học từ ${value} từ ngày mai.`;
   return `Đã đổi giao diện: ${THEME_LABELS[value as ThemePreference]}.`;
 }
 
@@ -83,7 +83,7 @@ export function StudySettingsForm({ settings }: { settings: UserSettings }) {
         }))}
       />
       <p className="text-sm text-ink-muted">
-        Đổi số từ hoặc cấp độ sẽ chọn lại các từ mới hôm nay bạn chưa học. Từ đã học vẫn được giữ.
+        Đổi số từ hoặc cấp độ sẽ áp dụng từ ngày mai. Danh sách từ mới hôm nay giữ nguyên.
       </p>
     </div>
   );

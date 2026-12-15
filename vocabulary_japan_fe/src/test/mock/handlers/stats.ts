@@ -27,6 +27,7 @@ export const statsHandlers = [
         now,
       );
       const todayLogs = logs.filter((r) => toDateKey(new Date(r.reviewed_at)) === todayKey);
+      const daily = db.daily[user.id];
 
       return HttpResponse.json({
         streak_days: streak.current,
@@ -37,7 +38,8 @@ export const statsHandlers = [
         today: {
           new_learned: new Set(todayLogs.filter((r) => r.was_new).map((r) => r.word_id)).size,
           reviewed: todayLogs.filter((r) => !r.was_new).length,
-          goal: user.settings.daily_goal,
+          // Mục tiêu đã chốt cùng danh sách hôm nay (đổi giữa ngày chỉ áp dụng từ mai).
+          goal: (daily?.date === todayKey ? daily.goal : undefined) ?? user.settings.daily_goal,
         },
       });
     }),
