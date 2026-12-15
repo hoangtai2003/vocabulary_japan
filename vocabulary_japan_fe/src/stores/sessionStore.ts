@@ -96,3 +96,17 @@ export const useSessionStore = create<SessionState>((set) => ({
 export function completedCount(state: Pick<SessionState, 'queue' | 'total'>): number {
   return state.total - new Set(state.queue.map((c) => c.word.id)).size;
 }
+
+/**
+ * Thẻ đang xem là thẻ thứ mấy trong phiên: số từ đã chấm ít nhất một lần, cộng 1 nếu thẻ đang xem
+ * chưa chấm lần nào. Thẻ chấm Quên vẫn được đếm, nên thẻ kế tiếp là "2 / 10"; thẻ Quên quay lại
+ * cuối phiên không làm tăng số.
+ */
+export function currentPosition(
+  state: Pick<SessionState, 'queue' | 'total' | 'firstGrades'>,
+): number {
+  const seen = Object.keys(state.firstGrades).length;
+  const current = state.queue[0];
+  const isFirstTime = current !== undefined && !(current.word.id in state.firstGrades);
+  return Math.min(Math.max(seen + (isFirstTime ? 1 : 0), 1), state.total);
+}
