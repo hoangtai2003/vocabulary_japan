@@ -15,7 +15,7 @@ export function AnswerGrid({ sections }: { sections: ResultSection[] }) {
             <h3 lang="ja" className="mb-2 font-jp text-sm font-semibold">
               {section.title}
             </h3>
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="border-collapse text-sm tabular-nums">
                 <caption className="sr-only">Đáp án đúng và đáp án đã chọn của {section.title}</caption>
                 <tbody>
