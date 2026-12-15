@@ -24,7 +24,7 @@ function isTypingTarget(target: EventTarget | null): boolean {
  *   trình duyệt), khi phím đang được giữ lặp lại, và khi có hộp thoại đang mở
  *   (aria-modal) mà phím không xảy ra bên trong nó.
  * - Space và Enter khi focus đang ở một nút/liên kết thì để trình duyệt tự kích hoạt phần tử
- *   đó, tránh chạy hai lần.
+ *   đó, tránh chạy hai lần. Riêng nút aria-disabled thì phím tắt vẫn chạy.
  * - Phím khớp thì gọi preventDefault (Space không cuộn trang).
  * Hàm xử lý được đọc qua ref nên truyền object mới mỗi lần render không gắn lại sự kiện.
  */
@@ -45,10 +45,16 @@ export function useHotkeys(keys: HotkeyMap, enabled = true): void {
       const handler = keysRef.current[event.key];
       if (!handler) return;
 
+      // Nút đã khóa (aria-disabled, ví dụ đáp án quiz đã chọn) không làm gì khi bấm, nên
+      // phím tắt vẫn chạy dù focus còn nằm trên nó.
+      const focused =
+        event.target instanceof HTMLElement
+          ? event.target.closest('button, a, [role="button"]')
+          : null;
       const activatesFocused =
         (event.key === ' ' || event.key === 'Enter') &&
-        event.target instanceof HTMLElement &&
-        event.target.closest('button, a, [role="button"]');
+        focused !== null &&
+        focused.getAttribute('aria-disabled') !== 'true';
       if (activatesFocused) return;
 
       event.preventDefault();

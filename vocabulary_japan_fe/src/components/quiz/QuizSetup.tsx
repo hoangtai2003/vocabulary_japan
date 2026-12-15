@@ -1,5 +1,4 @@
 import type { FormEvent } from 'react';
-import { FormAlert } from '@/components/auth/FormAlert';
 import { Button } from '@/components/ui/Button';
 import type { QuizCount, QuizMode, QuizStartRequest } from '@/types/api';
 import { JLPT_LEVELS, type JlptLevel } from '@/types/word';
@@ -12,6 +11,7 @@ interface QuizSetupProps {
   starting: boolean;
   /** Lỗi theo trường từ API (ví dụ cấp độ chưa đủ từ). */
   fieldErrors?: Record<string, string>;
+  /** Lỗi chung (mất mạng, máy chủ lỗi): hiện kèm nút "Thử lại". */
   formError?: string | null;
 }
 
@@ -37,7 +37,17 @@ export function QuizSetup({
           Mỗi câu bốn đáp án. Quiz chỉ để luyện, không ảnh hưởng lịch ôn của bạn.
         </p>
       </div>
-      <FormAlert message={formError ?? null} />
+      {formError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 border border-son/40 border-l-[3px] border-l-son bg-son-wash/60 px-3 py-2.5"
+        >
+          <p className="text-sm font-medium text-ink">{formError}</p>
+          <Button type="button" variant="secondary" size="sm" onClick={onStart} loading={starting}>
+            Thử lại
+          </Button>
+        </div>
+      )}
       <OptionGroup<QuizMode>
         legend="Chế độ"
         name="mode"
