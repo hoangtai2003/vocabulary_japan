@@ -11,11 +11,40 @@ const requiredText = (label: string, max: number) =>
     .min(1, `Nhập ${label}`)
     .max(max, `${label[0]?.toUpperCase()}${label.slice(1)} tối đa ${max} ký tự`);
 
+const optionalText = (label: string, max: number) =>
+  z
+    .string({ error: `Nhập ${label}` })
+    .trim()
+    .max(max, `${label[0]?.toUpperCase()}${label.slice(1)} tối đa ${max} ký tự`);
+
+/** Bốn trường câu ví dụ và nhãn dùng trong thông báo "Nhập …". */
+const EXAMPLE_FIELDS = [
+  ['example_jp', 'câu ví dụ'],
+  ['example_kana', 'câu ví dụ bằng kana'],
+  ['example_romaji', 'câu ví dụ bằng romaji'],
+  ['example_vi', 'nghĩa câu ví dụ'],
+] as const;
+
+/**
+ * Câu ví dụ là tùy chọn (API_CONTRACT.md phụ lục C): để trống cả bốn trường hoặc nhập đủ cả bốn.
+ * Đã nhập một trường thì mỗi trường còn trống báo lỗi riêng.
+ */
+const examplesAllOrNone = (
+  value: Record<(typeof EXAMPLE_FIELDS)[number][0], string>,
+  ctx: z.RefinementCtx,
+) => {
+  const filled = EXAMPLE_FIELDS.filter(([key]) => value[key] !== '');
+  if (filled.length === 0 || filled.length === EXAMPLE_FIELDS.length) return;
+  for (const [key, label] of EXAMPLE_FIELDS) {
+    if (value[key] === '') ctx.addIssue({ code: 'custom', path: [key], message: `Nhập ${label}` });
+  }
+};
+
 /**
  * Schema của một từ khi tạo/sửa (Word không có id). Dùng chung cho form ở trang Quản trị,
  * cho handler giả lập trong test và cho kiểm tra dữ liệu từ.
  */
-export const wordInputSchema = z.object({
+const wordFieldsSchema = z.object({
   kanji: z
     .string()
     .trim()
@@ -38,18 +67,20 @@ export const wordInputSchema = z.object({
   type: z.enum(WORD_TYPES, { error: 'Loại từ không hợp lệ' }),
   level: z.enum(JLPT_LEVELS, { error: 'Cấp độ không hợp lệ' }),
   topic_id: requiredText('chủ đề', 40),
-  example_jp: requiredText('câu ví dụ', 200),
-  example_kana: requiredText('câu ví dụ bằng kana', 200),
-  example_romaji: requiredText('câu ví dụ bằng romaji', 300),
-  example_vi: requiredText('nghĩa câu ví dụ', 300),
+  example_jp: optionalText('câu ví dụ', 200),
+  example_kana: optionalText('câu ví dụ bằng kana', 200),
+  example_romaji: optionalText('câu ví dụ bằng romaji', 300),
+  example_vi: optionalText('nghĩa câu ví dụ', 300),
 });
+export const wordInputSchema = wordFieldsSchema.superRefine(examplesAllOrNone);
 
 /**
  * Form thêm/sửa từ ở trang Quản trị. Khác wordInputSchema duy nhất ở cách nhập nghĩa: một ô
  * nhiều dòng, mỗi dòng một nghĩa (dòng trống bị bỏ), rồi kiểm tra bằng đúng luật meanings_vi
  * của wordInputSchema. Đầu ra vẫn là WordInput.
  */
-export const wordFormSchema = wordInputSchema.extend({
+export const wordFormSchema = wordFieldsSchema
+  .extend({
   meanings_vi: z
     .string()
     .transform((value) =>
@@ -58,8 +89,9 @@ export const wordFormSchema = wordInputSchema.extend({
         .map((line) => line.trim())
         .filter(Boolean),
     )
-    .pipe(wordInputSchema.shape.meanings_vi),
-});
+    .pipe(wordFieldsSchema.shape.meanings_vi),
+  })
+  .superRefine(examplesAllOrNone);
 
 export type WordFormValues = z.input<typeof wordFormSchema>;
 

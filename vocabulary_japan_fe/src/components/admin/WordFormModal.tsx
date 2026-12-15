@@ -176,9 +176,10 @@ export function WordFormModal({ word, topics, onClose }: WordFormModalProps) {
           />
         </div>
         <fieldset className="flex flex-col gap-4 border-t border-rule pt-4">
-          <legend className="sr-only">Câu ví dụ</legend>
+          <legend className="sr-only">Câu ví dụ (không bắt buộc)</legend>
           <Input
             label="Câu ví dụ"
+            hint="Không bắt buộc. Đã nhập thì điền đủ cả 4 ô ví dụ."
             lang="ja"
             error={errors.example_jp?.message}
             {...register('example_jp')}

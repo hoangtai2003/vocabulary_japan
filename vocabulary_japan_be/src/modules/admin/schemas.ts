@@ -27,12 +27,41 @@ const requiredText = (label: string, max: number) =>
     .min(1, `Nhập ${label}`)
     .max(max, `${label[0]?.toUpperCase()}${label.slice(1)} tối đa ${max} ký tự`);
 
+const optionalText = (label: string, max: number) =>
+  z
+    .string({ error: `Nhập ${label}` })
+    .trim()
+    .max(max, `${label[0]?.toUpperCase()}${label.slice(1)} tối đa ${max} ký tự`);
+
+/** Bốn trường câu ví dụ và nhãn dùng trong thông báo "Nhập …". */
+const EXAMPLE_FIELDS = [
+  ['example_jp', 'câu ví dụ'],
+  ['example_kana', 'câu ví dụ bằng kana'],
+  ['example_romaji', 'câu ví dụ bằng romaji'],
+  ['example_vi', 'nghĩa câu ví dụ'],
+] as const;
+
+/**
+ * Câu ví dụ là tùy chọn (API_CONTRACT.md phụ lục C): để trống cả bốn trường hoặc nhập đủ cả bốn.
+ * Đã nhập một trường thì mỗi trường còn trống báo lỗi riêng.
+ */
+const examplesAllOrNone = (
+  value: Record<(typeof EXAMPLE_FIELDS)[number][0], string>,
+  ctx: z.RefinementCtx,
+) => {
+  const filled = EXAMPLE_FIELDS.filter(([key]) => value[key] !== '');
+  if (filled.length === 0 || filled.length === EXAMPLE_FIELDS.length) return;
+  for (const [key, label] of EXAMPLE_FIELDS) {
+    if (value[key] === '') ctx.addIssue({ code: 'custom', path: [key], message: `Nhập ${label}` });
+  }
+};
+
 /**
  * Một từ khi thêm/sửa (Word không có id) — prompt mục 7: thêm và sửa dùng chung schema này.
  * Chép đúng luật và thông báo của frontend (src/schemas/word.ts, wordInputSchema), để form
  * Quản trị và backend báo cùng một lỗi.
  */
-export const wordInputSchema = z.object({
+const wordFieldsSchema = z.object({
   kanji: z
     .string()
     .trim()
@@ -52,11 +81,12 @@ export const wordInputSchema = z.object({
   type: z.enum(WORD_TYPES, { error: 'Loại từ không hợp lệ' }),
   level: z.enum(['N5', 'N4', 'N3'], { error: 'Cấp độ không hợp lệ' }),
   topic_id: requiredText('chủ đề', 40),
-  example_jp: requiredText('câu ví dụ', 200),
-  example_kana: requiredText('câu ví dụ bằng kana', 200),
-  example_romaji: requiredText('câu ví dụ bằng romaji', 300),
-  example_vi: requiredText('nghĩa câu ví dụ', 300),
+  example_jp: optionalText('câu ví dụ', 200),
+  example_kana: optionalText('câu ví dụ bằng kana', 200),
+  example_romaji: optionalText('câu ví dụ bằng romaji', 300),
+  example_vi: optionalText('nghĩa câu ví dụ', 300),
 });
+export const wordInputSchema = wordFieldsSchema.superRefine(examplesAllOrNone);
 export type WordInput = z.infer<typeof wordInputSchema>;
 
 export const SORT_FIELDS = ['id', 'kanji', 'kana', 'romaji', 'level', 'type', 'topic_id'] as const;

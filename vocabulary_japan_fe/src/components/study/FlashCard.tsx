@@ -143,16 +143,19 @@ export function FlashCard({
               {WORD_TYPE_LABELS[word.type]}
               {topicName ? ` · ${topicName}` : ''}
             </p>
-            <div className="flex flex-col gap-0.5 border-t border-rule pt-3">
-              <p lang="ja" className="font-jp text-lg">
-                {word.example_jp}
-              </p>
-              <p lang="ja" className="font-jp text-sm text-ink-muted">
-                {word.example_kana}
-              </p>
-              <p className="text-sm italic text-ink-muted">{word.example_romaji}</p>
-              <p className="mt-1">{word.example_vi}</p>
-            </div>
+            {/* Câu ví dụ là tùy chọn: từ không có ví dụ thì không hiện khung trống. */}
+            {word.example_jp && (
+              <div className="flex flex-col gap-0.5 border-t border-rule pt-3">
+                <p lang="ja" className="font-jp text-lg">
+                  {word.example_jp}
+                </p>
+                <p lang="ja" className="font-jp text-sm text-ink-muted">
+                  {word.example_kana}
+                </p>
+                <p className="text-sm italic text-ink-muted">{word.example_romaji}</p>
+                <p className="mt-1">{word.example_vi}</p>
+              </div>
+            )}
           </div>
         </div>
 
@@ -167,7 +170,7 @@ export function FlashCard({
       </div>
 
       <p className="sr-only" aria-live="polite">
-        {flipped ? `${mainMeaning}. ${word.example_vi}` : ''}
+        {flipped ? `${mainMeaning}.${word.example_vi ? ` ${word.example_vi}` : ''}` : ''}
         {stamp ? ` ${stamp.label}!` : ''}
       </p>
 

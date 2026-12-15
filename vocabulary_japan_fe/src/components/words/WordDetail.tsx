@@ -73,16 +73,19 @@ export function WordDetailBody({ word, topics }: { word: WordWithState; topics: 
         </div>
       </dl>
 
-      <div className="flex flex-col gap-0.5">
-        <p lang="ja" className="font-jp text-lg">
-          {word.example_jp}
-        </p>
-        <p lang="ja" className="font-jp text-sm text-ink-muted">
-          {word.example_kana}
-        </p>
-        <p className="text-sm italic text-ink-muted">{word.example_romaji}</p>
-        <p className="mt-1">{word.example_vi}</p>
-      </div>
+      {/* Câu ví dụ là tùy chọn: từ không có ví dụ thì không hiện khung trống. */}
+      {word.example_jp && (
+        <div className="flex flex-col gap-0.5">
+          <p lang="ja" className="font-jp text-lg">
+            {word.example_jp}
+          </p>
+          <p lang="ja" className="font-jp text-sm text-ink-muted">
+            {word.example_kana}
+          </p>
+          <p className="text-sm italic text-ink-muted">{word.example_romaji}</p>
+          <p className="mt-1">{word.example_vi}</p>
+        </div>
+      )}
 
       <NoteEditor key={word.id} wordId={word.id} initialNote={word.note} />
     </div>
