@@ -38,6 +38,7 @@ App chạy thật luôn gọi backend. API giả lập chỉ còn dùng trong te
 | 403  | `FORBIDDEN`           | Không đủ quyền (không phải admin)                    |
 | 404  | `NOT_FOUND`           | Không tìm thấy tài nguyên                            |
 | 409  | `EMAIL_TAKEN`         | Email đã được đăng ký                                |
+| 409  | `LAST_ADMIN`          | Quản trị viên duy nhất xóa tài khoản của mình        |
 | 429  | `RATE_LIMITED`        | Gửi quá nhiều request                                |
 | 500  | `INTERNAL_ERROR`      | Lỗi server                                           |
 
@@ -234,6 +235,7 @@ Những điểm hợp đồng gốc chưa nói rõ. Mock (`src/test/mock/handler
 - `page` bắt đầu từ 1. `page_size` tối đa 100. Giá trị không hợp lệ thì dùng mặc định.
 - Email được trim và chuyển về chữ thường trước khi lưu và so sánh.
 - Sai mật khẩu hiện tại ở `PUT /me/password` và `DELETE /me` trả **400 `VALIDATION_ERROR`** với `fields.current_password` hoặc `fields.password`, **không trả 401**. Lý do: client hiểu 401 ở các endpoint này là phiên hết hạn và sẽ đăng xuất người dùng.
+- `DELETE /me`: hệ thống luôn còn ít nhất một quản trị viên (FR-044). Đúng mật khẩu nhưng người xóa là admin duy nhất thì trả **409 `LAST_ADMIN`**, không xóa gì, `message = "Bạn là quản trị viên duy nhất. Cần có thêm một quản trị viên khác trước khi xóa tài khoản này."`. Kiểm tra mật khẩu trước, rồi mới kiểm tra điều kiện này. Hai admin cùng xóa một lúc thì chỉ một người xóa được.
 - Validate theo các schema zod ở `src/schemas/`: tên hiển thị 2–40 ký tự, mật khẩu tối thiểu 6 ký tự, ghi chú tối đa 500 ký tự.
 - `POST /auth/register` đăng nhập luôn (đặt cookie phiên). Cài đặt mặc định của tài khoản mới: `{ daily_goal: 10, level: 'N5', theme: 'system' }`.
 

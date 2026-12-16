@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useDueReviews } from '@/hooks/queries/useReviews';
 import { useStatsOverview } from '@/hooks/queries/useStats';
 import { useToday } from '@/hooks/queries/useToday';
+import { useLevelWordCount } from '@/hooks/queries/useWords';
 import { useAuth } from '@/hooks/useAuth';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import type { StatsOverview } from '@/types/api';
@@ -60,6 +61,9 @@ export default function TodayPage() {
   const today = useToday();
   const stats = useStatsOverview();
   const due = useDueReviews();
+  const todayEmpty = today.data?.new_words.length === 0;
+  const levelCount = useLevelWordCount(today.data?.level ?? 'N5', todayEmpty);
+  const levelEmpty = levelCount.data === 0;
 
   if (today.isPending) return <TodaySkeleton />;
 
@@ -97,24 +101,39 @@ export default function TodayPage() {
       </header>
 
       {words.length === 0 ? (
-        <EmptyState
-          mark="尽"
-          title={`Bạn đã học hết từ ${level}`}
-          description="Đổi cấp độ trong Hồ sơ để nhận từ mới mỗi ngày. Trong lúc đó, ôn lại từ cũ cũng rất tốt."
-          action={
-            <div className="flex flex-wrap justify-center gap-2">
-              <Link to="/ho-so" className={buttonClasses()}>
-                Đổi cấp độ
-              </Link>
-              <Link to="/quiz" className={buttonClasses({ variant: 'secondary' })}>
-                Làm quiz
-              </Link>
-            </div>
-          }
-        />
+        levelCount.isPending ? (
+          <Skeleton className="h-48 w-full" />
+        ) : (
+          <EmptyState
+            mark={levelEmpty ? '空' : '尽'}
+            title={
+              levelEmpty
+                ? `Cấp độ ${level} chưa có từ nào`
+                : levelCount.isError
+                  ? `Hôm nay chưa có từ mới ở cấp độ ${level}`
+                  : `Bạn đã học hết từ ${level}`
+            }
+            description={
+              levelEmpty
+                ? 'Từ vựng cấp độ này đang được bổ sung. Đổi sang cấp độ khác trong Hồ sơ để nhận từ mới mỗi ngày.'
+                : 'Đổi cấp độ trong Hồ sơ để nhận từ mới mỗi ngày. Trong lúc đó, ôn lại từ cũ cũng rất tốt.'
+            }
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <Link to="/ho-so" className={buttonClasses()}>
+                  Đổi cấp độ
+                </Link>
+                <Link to="/quiz" className={buttonClasses({ variant: 'secondary' })}>
+                  Làm quiz
+                </Link>
+              </div>
+            }
+          />
+        )
       ) : (
         <div className="flex flex-col gap-4">
-          <DailyProgress learned={learnedToday} goal={goal} />
+          {/* Cấp độ còn ít từ hơn mục tiêu thì tiến độ tính trên số từ thật sự có hôm nay. */}
+          <DailyProgress learned={learnedToday} goal={Math.min(goal, words.length)} />
           {goalReached && (
             <p className="font-medium text-moss-ink">Bạn đã học xong từ mới hôm nay.</p>
           )}

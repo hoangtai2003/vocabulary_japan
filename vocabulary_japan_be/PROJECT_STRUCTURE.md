@@ -74,6 +74,7 @@ Cột "GĐ" là giai đoạn tạo file (prompt backend, mục 10). ✅ = đã c
 │   └── utils/
 │       ├── ApiError.ts        ✅ 1  ApiError(status, code, message, fields?) + hàm tạo nhanh
 │       ├── zodFields.ts       ✅ 1  Lỗi zod → fields { tên_trường: thông_báo }
+│       ├── zodVi.ts           ✅    Thông báo lỗi zod và lỗi cú pháp JSON bằng tiếng Việt (nhập đề)
 │       ├── jlptLevel.ts       ✅    Schema zod cấp độ JLPT dùng chung (body và query lọc); typecheck so JLPT_LEVELS với enum Prisma
 │       ├── password.ts        ✅ 2  argon2id hash/verify, chuẩn hóa email, giới hạn 6–128 ký tự
 │       ├── like.ts            ✅ 5  escapeLike: escape % _ \ cho ILIKE (dùng ở /words và /admin/words)

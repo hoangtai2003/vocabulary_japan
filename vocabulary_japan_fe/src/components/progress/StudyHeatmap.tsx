@@ -22,7 +22,7 @@ interface TooltipState {
  * Heatmap lịch học 6 tháng, tự vẽ bằng lưới CSS: cột là tuần, hàng là thứ (T2 → CN).
  * Mỗi ô có aria-label ghi ngày và số lượt. Bàn phím: cả lưới là một điểm dừng Tab, phím
  * mũi tên di chuyển giữa các ngày (←/→ một tuần, ↑/↓ một ngày), Home/End về đầu/cuối.
- * Rê chuột hoặc focus vào ô thì hiện tooltip.
+ * Rê chuột, chạm hoặc focus vào ô thì hiện tooltip.
  */
 export function StudyHeatmap({
   days,
@@ -127,12 +127,19 @@ export function StudyHeatmap({
                     aria-label={cellLabel(cell)}
                     tabIndex={cell.date === focusKey ? 0 : -1}
                     onMouseEnter={(e) => showTooltip(cell, e.currentTarget)}
+                    // Màn hình cảm ứng không có rê chuột, và chạm vào div tabIndex=-1 không chắc
+                    // sinh focus: chạm (click) thì tự focus ô để hiện tooltip; chạm chỗ khác thì blur ẩn.
+                    onClick={(e) => {
+                      setFocusKey(cell.date);
+                      e.currentTarget.focus({ preventScroll: true });
+                      showTooltip(cell, e.currentTarget);
+                    }}
                     onFocus={(e) => {
                       setFocusKey(cell.date);
                       showTooltip(cell, e.currentTarget);
                     }}
                     onBlur={() => setTooltip(null)}
-                    className="aspect-square rounded-[2px] outline-offset-1 hover:outline hover:outline-ink focus-visible:outline-2"
+                    className="aspect-square cursor-pointer rounded-[2px] outline-offset-1 hover:outline hover:outline-ink focus-visible:outline-2"
                     style={{
                       backgroundColor: colors.heat[cell.level],
                       boxShadow:

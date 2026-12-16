@@ -15,6 +15,7 @@ export const queryKeys = {
     today: ['words', 'today'] as const,
     lists: ['words', 'list'] as const,
     list: (filters: Omit<WordsQuery, 'page'>) => ['words', 'list', filters] as const,
+    levelCount: (level: JlptLevel) => ['words', 'level-count', level] as const,
     details: ['words', 'detail'] as const,
     detail: (id: string) => ['words', 'detail', id] as const,
   },

@@ -3,6 +3,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useSaveNote } from '@/hooks/queries/useWordMutations';
 import { NOTE_MAX_LENGTH } from '@/schemas/account';
+import { toast } from '@/stores/toastStore';
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -14,33 +15,66 @@ const statusText: Record<SaveStatus, string> = {
 };
 
 /**
- * Ô ghi chú tự lưu sau 800 ms ngừng gõ (optimistic qua useSaveNote), có chỉ báo "Đã lưu".
- * Đóng panel khi còn thay đổi chưa lưu thì lưu ngay. Dùng key={wordId} để mỗi từ có trạng thái riêng.
+ * Bản nháp chưa lưu được khi ô ghi chú đã đóng (lần lưu cuối lỗi). Giữ trong bộ nhớ của tab để mở
+ * lại từ đó thì ô ghi chú hiện lại nội dung đã gõ và tự lưu tiếp, thay vì mất ghi chú (FR-034).
  */
-export function NoteEditor({ wordId, initialNote }: { wordId: string; initialNote: string }) {
-  const [text, setText] = useState(initialNote);
+const unsavedDrafts = new Map<string, string>();
+
+/**
+ * Ô ghi chú tự lưu sau 800 ms ngừng gõ (optimistic qua useSaveNote), có chỉ báo "Đã lưu".
+ * Đóng panel khi còn thay đổi chưa lưu thì lưu ngay; lần lưu đó lỗi thì báo bằng toast và giữ bản
+ * nháp. Dùng key={wordId} để mỗi từ có trạng thái riêng.
+ */
+export function NoteEditor({
+  wordId,
+  initialNote,
+  wordLabel,
+}: {
+  wordId: string;
+  initialNote: string;
+  /** Tên từ (kanji hoặc kana) để nêu trong thông báo lỗi khi panel đã đóng. */
+  wordLabel: string;
+}) {
+  const [text, setText] = useState(() => unsavedDrafts.get(wordId) ?? initialNote);
   const [status, setStatus] = useState<SaveStatus>('idle');
   const debounced = useDebounce(text, 800);
   const saveNote = useSaveNote();
   const savedRef = useRef(initialNote);
   const textRef = useRef(text);
   const mutateRef = useRef(saveNote.mutate);
+  const mutateAsyncRef = useRef(saveNote.mutateAsync);
   useEffect(() => {
     textRef.current = text;
     mutateRef.current = saveNote.mutate;
+    mutateAsyncRef.current = saveNote.mutateAsync;
   });
 
   const persist = (value: string, report: boolean) => {
-    if (value === savedRef.current || value.length > NOTE_MAX_LENGTH) return;
-    if (report) setStatus('saving');
+    if (value === savedRef.current || value.length > NOTE_MAX_LENGTH) {
+      unsavedDrafts.delete(wordId);
+      return;
+    }
+    if (!report) {
+      // Ô đã đóng: callback của mutate() không chạy sau unmount, nên dùng promise của mutateAsync.
+      mutateAsyncRef
+        .current({ wordId, note: value })
+        .then(() => unsavedDrafts.delete(wordId))
+        .catch(() => {
+          unsavedDrafts.set(wordId, value);
+          toast.error(`Ghi chú của từ ${wordLabel} chưa lưu được. Mở lại từ này để lưu tiếp.`);
+        });
+      return;
+    }
+    setStatus('saving');
     mutateRef.current(
       { wordId, note: value },
       {
         onSuccess: () => {
           savedRef.current = value;
-          if (report) setStatus(textRef.current === value ? 'saved' : 'idle');
+          unsavedDrafts.delete(wordId);
+          setStatus(textRef.current === value ? 'saved' : 'idle');
         },
-        onError: () => report && setStatus('error'),
+        onError: () => setStatus('error'),
       },
     );
   };

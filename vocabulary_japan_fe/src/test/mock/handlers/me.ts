@@ -6,13 +6,14 @@ import {
 } from '@/schemas/account';
 import { zodFieldErrors } from '@/schemas/fieldErrors';
 import { sha256Hex } from '../crypto';
-import { clearSession, updateDb } from '../db';
+import { clearSession, readDb, updateDb } from '../db';
 import {
   api,
   errors,
   handle,
   http,
   HttpResponse,
+  MockHttpError,
   noContent,
   publicUser,
   readJson,
@@ -81,6 +82,14 @@ export const meHandlers = [
       if (!parsed.success) throw errors.validation(zodFieldErrors(parsed.error));
       const user = requireUser();
       await assertPassword(user.password_hash, parsed.data.password, 'password');
+      // Hệ thống luôn còn ít nhất một admin (FR-044, API_CONTRACT.md phụ lục B).
+      if (user.role === 'admin' && !readDb().users.some((u) => u.role === 'admin' && u.id !== user.id)) {
+        throw new MockHttpError(
+          409,
+          'LAST_ADMIN',
+          'Bạn là quản trị viên duy nhất. Cần có thêm một quản trị viên khác trước khi xóa tài khoản này.',
+        );
+      }
       updateDb((db) => {
         db.users = db.users.filter((u) => u.id !== user.id);
         delete db.states[user.id];

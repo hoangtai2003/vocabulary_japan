@@ -10,6 +10,7 @@ export type ErrorCode =
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'EMAIL_TAKEN'
+  | 'LAST_ADMIN'
   | 'RATE_LIMITED'
   | 'INTERNAL_ERROR'
   // Module luyện đề (SRS 2.0, mục 5.2)

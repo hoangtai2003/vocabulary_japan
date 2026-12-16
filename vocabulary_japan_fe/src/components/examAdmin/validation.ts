@@ -58,14 +58,61 @@ export function selectionOf(exam: AdminExam, issue: ExamIssue): Selection | null
   return { kind: 'section', id: section.id };
 }
 
-/** Mô tả vị trí: "Phần 2 · 問題3 · câu 18 · prompt". */
+/**
+ * Tên trường trong vị trí lỗi (`location.field` của validateExam và server) → nhãn của ô tương ứng
+ * trên biểu mẫu soạn đề, để người soạn không phải đọc tên trường kỹ thuật.
+ */
+const FIELD_LABELS: Record<string, string> = {
+  title: 'Tên đề',
+  source: 'Nguồn của đề',
+  duration_minutes: 'Thời gian (phút)',
+  type_id: 'Dạng mondai',
+  instructions: 'Câu hướng dẫn',
+  tip: 'Mẹo làm bài',
+  passage: 'Bài đọc',
+  'passage.intro': 'Bài đọc · Câu dẫn ngữ cảnh',
+  'passage.content': 'Bài đọc · Nội dung',
+  'passage.content_furigana': 'Bài đọc · Bản đọc kèm furigana',
+  'passage.translation_vi': 'Bài đọc · Bản dịch tiếng Việt',
+  'passages.key': 'Bài đọc · Mã bài đọc',
+  number: 'Số câu',
+  kind: 'Kiểu câu',
+  prompt: 'Đề',
+  options: 'Lựa chọn',
+  correct_option: 'Đáp án đúng',
+  star_prefix: 'Phần đầu câu',
+  star_suffix: 'Phần cuối câu',
+  star_position: 'Ô ★',
+  star_order: 'Thứ tự đúng',
+  learner_note: 'Ghi chú cho người học',
+  explanation: 'Lời giải',
+  'explanation.answer': 'Lời giải · Đáp án',
+  'explanation.full_sentence': 'Lời giải · Câu hoàn chỉnh có furigana',
+  'explanation.translation_vi': 'Lời giải · Bản dịch câu hoàn chỉnh',
+  'explanation.why_correct': 'Lời giải · Vì sao đúng',
+  'explanation.why_wrong': 'Lời giải · Vì sao các lựa chọn khác sai',
+  needs_review: 'Cần xem lại',
+};
+
+/** Nhãn của một trường, kể cả trường có số thứ tự ("options.2", "explanation.grammar.1"). */
+export function fieldLabel(field: string): string {
+  const known = FIELD_LABELS[field];
+  if (known) return known;
+  const option = /^options\.(\d+)$/.exec(field);
+  if (option) return `Lựa chọn ${option[1]}`;
+  const grammar = /^explanation\.grammar\.(\d+)$/.exec(field);
+  if (grammar) return `Lời giải · Ngữ pháp, mẫu ${grammar[1]}`;
+  return field;
+}
+
+/** Mô tả vị trí: "Phần 2 · 問題3 · câu 18 · Đề". */
 export function describeLocation(issue: ExamIssue): string {
   const { section, mondai, question, field } = issue.location;
   return [
     section !== null ? `Phần ${section}` : null,
     mondai !== null ? `問題${mondai}` : null,
     question !== null ? `câu ${question}` : null,
-    field,
+    field ? fieldLabel(field) : null,
   ]
     .filter(Boolean)
     .join(' · ');

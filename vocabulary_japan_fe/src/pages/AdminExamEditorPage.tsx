@@ -74,7 +74,11 @@ export default function AdminExamEditorPage() {
   const saveSummary = useEditorSaveSummary();
   const [busy, setBusy] = useState(false);
   const [issuesOpen, setIssuesOpen] = useState(false);
-  const [serverIssues, setServerIssues] = useState<ValidationResult | null>(null);
+  /**
+   * Kết quả kiểm tra trên máy chủ, kèm cây đề lúc kiểm tra. Mỗi lần sửa, cache thay cây đề bằng
+   * object mới, nên kết quả gắn với cây cũ không còn đúng và bị bỏ qua (dùng kết quả trên trình duyệt).
+   */
+  const [serverCheck, setServerCheck] = useState<{ result: ValidationResult; exam: AdminExam } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   useDocumentTitle(examQuery.data ? `Soạn: ${examQuery.data.title}` : 'Soạn đề');
 
@@ -185,7 +189,7 @@ export default function AdminExamEditorPage() {
         onSuccess: (updated) => toast.success(`Đề đã chuyển sang “${STATUS_LABELS[updated.status]}”`),
         onError: (error) => {
           if (isApiError(error) && error.code === 'EXAM_INVALID') {
-            setServerIssues(error.details as unknown as ValidationResult);
+            setServerCheck({ result: error.details as unknown as ValidationResult, exam });
             setIssuesOpen(true);
           }
           toast.error(isApiError(error) ? error.message : 'Chưa đổi được trạng thái');
@@ -204,7 +208,8 @@ export default function AdminExamEditorPage() {
 
   const checkOnServer = async () => {
     try {
-      setServerIssues(await examAdminApi.validate(exam.id));
+      const checked = exam;
+      setServerCheck({ result: await examAdminApi.validate(exam.id), exam: checked });
     } catch (error) {
       toast.error(isApiError(error) ? error.message : 'Chưa kiểm tra được');
     }
@@ -239,6 +244,8 @@ export default function AdminExamEditorPage() {
     );
   }
 
+  const serverIssues = serverCheck?.exam === exam ? serverCheck.result : null;
+  const serverOutdated = serverCheck !== null && serverIssues === null;
   const issues = serverIssues ?? live;
   return (
     <div className="flex flex-col gap-4">
@@ -256,14 +263,22 @@ export default function AdminExamEditorPage() {
               {exam.level} · {exam.sections.reduce((n, s) => n + s.mondai.reduce((k, m) => k + m.questions.length, 0), 0)} câu ·{' '}
               {exam.attempt_count} lượt đã nộp
             </span>
-            <SaveIndicator status={saveSummary} />
+            {saveSummary === 'invalid' ? (
+              // Máy chủ từ chối dữ liệu của một ô: không phải lỗi mạng, cần sửa ô đó (xem thông báo trong form).
+              <span role="status" className="text-xs font-medium text-son-ink">
+                Chưa lưu: có ô chưa hợp lệ
+              </span>
+            ) : (
+              <SaveIndicator status={saveSummary} />
+            )}
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" size="sm" onClick={() => setIssuesOpen(true)}>
             <CheckCheck aria-hidden="true" className="size-4" />
             Kiểm tra
-            {live.errors.length > 0 && <span className="bg-son px-1 text-xs text-on-son">{live.errors.length}</span>}
+            {/* Cùng nguồn với hộp thoại Kiểm tra, để số trên nút và số trong hộp thoại luôn khớp. */}
+            {issues.errors.length > 0 && <span className="bg-son px-1 text-xs text-on-son">{issues.errors.length}</span>}
           </Button>
           <Link to={`/quan-tri/de-thi/${exam.id}/xem-truoc`} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
             <Eye aria-hidden="true" className="size-4" />
@@ -340,12 +355,12 @@ export default function AdminExamEditorPage() {
         open={issuesOpen}
         onClose={() => setIssuesOpen(false)}
         title="Kiểm tra đề"
-        description={serverIssues ? 'Kết quả kiểm tra trên máy chủ (đủ mọi luật, kể cả ảnh).' : 'Kiểm tra ngay trên trình duyệt theo luật DR-EX-10.'}
+        description={serverIssues ? 'Kết quả kiểm tra trên máy chủ (đủ mọi luật, kể cả ảnh).' : 'Kiểm tra ngay trên trình duyệt theo các luật soạn đề (chưa kiểm tra ảnh).'}
         size="lg"
         footer={
           <>
             {serverIssues && (
-              <Button variant="ghost" onClick={() => setServerIssues(null)}>
+              <Button variant="ghost" onClick={() => setServerCheck(null)}>
                 Xem kết quả trên trình duyệt
               </Button>
             )}
@@ -355,6 +370,11 @@ export default function AdminExamEditorPage() {
           </>
         }
       >
+        {serverOutdated && (
+          <p role="note" className="mb-3 text-sm text-ink-muted">
+            Đề đã sửa sau lần kiểm tra trên máy chủ, nên đang hiện kết quả trên trình duyệt. Bấm “Kiểm tra trên máy chủ” để kiểm tra lại.
+          </p>
+        )}
         <IssuesPanel errors={issues.errors} warnings={issues.warnings} onPick={pick} />
       </Modal>
 
