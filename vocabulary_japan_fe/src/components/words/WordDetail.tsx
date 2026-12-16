@@ -87,7 +87,12 @@ export function WordDetailBody({ word, topics }: { word: WordWithState; topics: 
         </div>
       )}
 
-      <NoteEditor key={word.id} wordId={word.id} initialNote={word.note} />
+      <NoteEditor
+        key={word.id}
+        wordId={word.id}
+        initialNote={word.note}
+        wordLabel={word.kanji ?? word.kana}
+      />
     </div>
   );
 }

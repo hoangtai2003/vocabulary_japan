@@ -55,7 +55,7 @@ export function ExamInfoForm({ exam }: { exam: AdminExam }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <FormHeading title="Thông tin đề" description="Tự lưu khi bạn ngừng gõ. Nguồn của đề là bắt buộc (NFR-EX-11)." />
+      <FormHeading title="Thông tin đề" description="Tự lưu khi bạn ngừng gõ. Nguồn của đề là bắt buộc." />
       <SaveError error={error} />
       <Input label="Tên đề" value={draft.title} onChange={(e) => update({ title: e.target.value })} maxLength={120} />
       <div className="grid gap-3 sm:grid-cols-2">
@@ -127,7 +127,7 @@ export function SectionForm({ examId, level, section }: { examId: string; level:
         />
         <Input label="Nhóm điểm" value={draft.score_group} onChange={(e) => update({ score_group: e.target.value })} />
       </div>
-      <p className="text-sm text-ink-muted">Loại phần thi: đọc. Phần Nghe sẽ được thêm sau (DR-EX-12).</p>
+      <p className="text-sm text-ink-muted">Loại phần thi: đọc. Phần Nghe sẽ được thêm sau.</p>
     </div>
   );
 }
@@ -202,7 +202,7 @@ export function MondaiForm({
         onChange={(v) => update({ tip: v })}
         tools={['bold', 'furigana']}
         rows={4}
-        hint="Hiện ở đầu phần lời giải của mondai này (FR-EXP-05)."
+        hint="Hiện ở đầu phần lời giải của mondai này."
       />
     </div>
   );
@@ -254,7 +254,7 @@ export function PassageForm({ examId, passage, index }: { examId: string; passag
         onChange={(v) => update({ content_furigana: v })}
         rows={8}
         tools={['furigana', 'bold', 'numbered']}
-        hint="Người học bật/tắt được sau khi nộp bài (FR-EXP-04)."
+        hint="Người học bật/tắt được sau khi nộp bài."
       />
       <Textarea
         label="Bản dịch tiếng Việt toàn bài"

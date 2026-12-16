@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { isApiError } from '@/api/client';
 import { useEditorStatusStore, type FieldSaveState } from '@/stores/editorStatusStore';
 
 const DEFAULT_DELAY_MS = 700;
+
+/** Máy chủ từ chối dữ liệu (4xx, trừ 401 hết phiên, 408 và 429): gửi lại y nguyên cũng không lưu được. */
+function isRejected(error: unknown): boolean {
+  return isApiError(error) && error.status >= 400 && error.status < 500 && ![401, 408, 429].includes(error.status);
+}
 
 /** Các trường khác nhau giữa bản nháp và bản đã lưu (so bằng JSON). */
 export function diffFields<T extends object>(draft: T, saved: T): Partial<T> {
@@ -49,6 +55,7 @@ export function useAutosave<T extends object>(
     if (inFlight.current) await inFlight.current;
     const changes = diffFields(draftRef.current, saved.current);
     if (Object.keys(changes).length === 0) {
+      setError(null);
       setState('idle');
       return;
     }
@@ -61,8 +68,15 @@ export function useAutosave<T extends object>(
         const remaining = diffFields(draftRef.current, saved.current);
         setState(Object.keys(remaining).length > 0 ? 'pending' : 'idle');
       } catch (e) {
+        // Trong lúc chờ, người soạn đã sửa về đúng bản đã lưu (ví dụ xóa tên rồi gõ lại tên cũ):
+        // không còn gì cần lưu, nên lỗi của lần gửi này không còn ý nghĩa.
+        if (Object.keys(diffFields(draftRef.current, saved.current)).length === 0) {
+          setError(null);
+          setState('idle');
+          return;
+        }
         setError(e);
-        setState('error');
+        setState(isRejected(e) ? 'invalid' : 'error');
       }
     })();
     inFlight.current = attempt;
@@ -70,9 +84,19 @@ export function useAutosave<T extends object>(
     inFlight.current = null;
   }, []);
 
-  // Có thay đổi → chờ hết `delay` rồi lưu.
+  // Có thay đổi → chờ hết `delay` rồi lưu. Bản nháp trở lại đúng bản đã lưu → hết lỗi, "Đã lưu".
   useEffect(() => {
-    if (Object.keys(diffFields(draft, saved.current)).length === 0) return;
+    if (Object.keys(diffFields(draft, saved.current)).length === 0) {
+      if (!inFlight.current) {
+        setError(null);
+        setState('idle');
+        return;
+      }
+      // Đang gửi bản cũ: chờ gửi xong rồi so lại (run tự đợi lần gửi đang chạy), để nếu bản cũ
+      // lưu được thì bản nháp hiện tại vẫn được gửi tiếp.
+      const timer = setTimeout(() => void run(), delay);
+      return () => clearTimeout(timer);
+    }
     setState((s) => (s === 'saving' ? s : 'pending'));
     const timer = setTimeout(() => void run(), delay);
     return () => clearTimeout(timer);

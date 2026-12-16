@@ -10,6 +10,7 @@ import {
   type ValidationExam,
 } from '../../domain/exam.ts';
 import { ApiError } from '../../utils/ApiError.ts';
+import { describeJsonSyntaxError, viErrorMap } from '../../utils/zodVi.ts';
 import { knownUploadIds, loadExamTree, mondaiTypeRules, readAttachments, readExplanation } from '../exams/tree.ts';
 import { getAdminExam, rethrowDuplicateTitle } from './service.ts';
 import { IMPORT_FORMAT_VERSION, importFileSchema, type ImportFile } from './schemas.ts';
@@ -186,14 +187,15 @@ async function checkImport(content: string) {
   try {
     raw = JSON.parse(content);
   } catch (error) {
-    const detail = error instanceof SyntaxError ? `: ${error.message}` : '';
+    const detail = error instanceof SyntaxError ? describeJsonSyntaxError(content, error) : 'Sai cú pháp JSON';
     return {
       file: null,
-      errors: [{ message: `File không phải JSON hợp lệ${detail}`, location: EMPTY_LOCATION, path: null }] as ImportIssue[],
+      errors: [{ message: `File không phải JSON hợp lệ. ${detail}`, location: EMPTY_LOCATION, path: null }] as ImportIssue[],
       warnings: [] as ImportIssue[],
     };
   }
-  const parsed = importFileSchema.safeParse(raw);
+  // Luật không tự ghi thông báo thì dùng câu tiếng Việt thay cho thông báo mặc định (tiếng Anh) của zod.
+  const parsed = importFileSchema.safeParse(raw, { error: viErrorMap });
   if (!parsed.success) return { file: null, errors: zodIssues(raw, parsed.error), warnings: [] as ImportIssue[] };
 
   const file = parsed.data;

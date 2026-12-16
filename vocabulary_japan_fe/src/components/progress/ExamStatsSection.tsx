@@ -17,11 +17,15 @@ import { useExamStats } from '@/hooks/queries/useExams';
 import type { ExamStats } from '@/types/exam';
 import { formatDateTime, formatMs } from '@/utils/examFormat';
 import { formatShortDate } from '@/utils/format';
-import { SECTIONAL_MIN } from '@/utils/exam';
+import { JLPT_LEVELS } from '@/types/word';
+import { scoreSummary, SECTIONAL_MIN } from '@/utils/exam';
 import { ChartCard } from './ChartCard';
 import { useChartColors } from './chartColors';
 
 type Point = ExamStats['attempts'][number] & { label: string; score: number };
+
+/** Cấp độ có điểm ước tính 0–120 (theo luật chấm dùng chung ở utils/exam). */
+const SCORED_LEVELS = JLPT_LEVELS.filter((level) => scoreSummary(level, 0, 1) !== null);
 
 /** Điểm ước tính qua các lượt thi thử trọn đề (FR-EXP-08): một đường, vạch điểm liệt 38. */
 function ScoreChart({ attempts }: { attempts: ExamStats['attempts'] }) {
@@ -30,23 +34,32 @@ function ScoreChart({ attempts }: { attempts: ExamStats['attempts'] }) {
   const points: Point[] = attempts
     .filter((a) => a.estimated_score !== null)
     .map((a) => ({ ...a, label: formatShortDate(new Date(a.submitted_at)), score: a.estimated_score! }));
+  // Dưới 2 điểm thì không vẽ được đường, chỉ hiện bảng: nút chuyển chế độ không có tác dụng nên ẩn đi.
+  const canChart = points.length >= 2;
 
   return (
     <ChartCard
       title="Điểm thi thử"
       description="Điểm ước tính nhóm Kiến thức ngôn ngữ・Đọc hiểu (0–120) qua các lượt thi thử trọn đề."
       actions={
-        <button
-          type="button"
-          aria-expanded={showTable}
-          onClick={() => setShowTable((v) => !v)}
-          className="text-sm font-semibold text-son-ink underline underline-offset-4"
-        >
-          {showTable ? 'Xem biểu đồ' : 'Xem dạng bảng'}
-        </button>
+        canChart ? (
+          <button
+            type="button"
+            aria-expanded={showTable}
+            onClick={() => setShowTable((v) => !v)}
+            className="text-sm font-semibold text-son-ink underline underline-offset-4"
+          >
+            {showTable ? 'Xem biểu đồ' : 'Xem dạng bảng'}
+          </button>
+        ) : undefined
       }
     >
-      {showTable || points.length < 2 ? (
+      {points.length === 0 ? (
+        <p className="text-sm text-ink-muted">
+          Điểm ước tính chỉ có ở đề {SCORED_LEVELS.join(', ')}. Các lượt thi thử cấp độ khác xem số câu đúng trong
+          trang kết quả của từng đề.
+        </p>
+      ) : showTable || !canChart ? (
         <table className="w-full text-sm">
           <caption className="sr-only">Điểm ước tính các lượt thi thử</caption>
           <thead>
@@ -80,7 +93,7 @@ function ScoreChart({ attempts }: { attempts: ExamStats['attempts'] }) {
           aria-label={`Biểu đồ điểm ước tính ${points.length} lượt thi thử, gần nhất ${points.at(-1)!.score}/120. Bấm “Xem dạng bảng” để đọc số liệu.`}
         >
           <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 600, height: 224 }}>
-            <LineChart data={points} margin={{ top: 16, right: 12, bottom: 0, left: -20 }}>
+            <LineChart data={points} margin={{ top: 16, right: 12, bottom: 0, left: 0 }}>
               <CartesianGrid vertical={false} stroke={colors.grid} strokeWidth={1} />
               <XAxis
                 dataKey="label"
@@ -90,7 +103,7 @@ function ScoreChart({ attempts }: { attempts: ExamStats['attempts'] }) {
                 interval="preserveStartEnd"
                 minTickGap={8}
               />
-              <YAxis domain={[0, 120]} ticks={[0, 40, 80, 120]} tick={{ fill: colors.axis, fontSize: 12 }} tickLine={false} axisLine={false} width={44} />
+              <YAxis domain={[0, 120]} ticks={[0, 40, 80, 120]} tick={{ fill: colors.axis, fontSize: 12 }} tickLine={false} axisLine={false} width="auto" />
               <ReferenceLine
                 y={SECTIONAL_MIN}
                 stroke={colors.axis}

@@ -180,7 +180,7 @@ export function WeeklyChart({ weeks }: { weeks: WeeklyStatsItem[] }) {
               data={weeks}
               barGap={2}
               barCategoryGap="28%"
-              margin={{ top: 20, right: 4, bottom: 0, left: -20 }}
+              margin={{ top: 20, right: 4, bottom: 0, left: 0 }}
             >
               <CartesianGrid vertical={false} stroke={colors.grid} strokeWidth={1} />
               <XAxis
@@ -197,7 +197,8 @@ export function WeeklyChart({ weeks }: { weeks: WeeklyStatsItem[] }) {
                 tick={{ fill: colors.axis, fontSize: 12 }}
                 tickLine={false}
                 axisLine={false}
-                width={44}
+                // Trục rộng theo nhãn dài nhất, không cắt chữ số đầu khi số lượt lên hàng trăm.
+                width="auto"
               />
               <Tooltip
                 cursor={{ fill: colors.cursor }}

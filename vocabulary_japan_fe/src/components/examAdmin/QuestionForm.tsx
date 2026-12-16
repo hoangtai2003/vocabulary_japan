@@ -175,7 +175,7 @@ export function QuestionForm({
         />
         <span>
           <span className="font-medium">Cần xem lại</span>
-          <span className="block text-sm text-ink-muted">Cờ và ghi chú nội bộ người học không thấy (FR-CMS-15).</span>
+          <span className="block text-sm text-ink-muted">Cờ và ghi chú nội bộ người học không thấy.</span>
         </span>
       </label>
       <Textarea
@@ -307,7 +307,7 @@ export function QuestionForm({
         onChange={(v) => update({ learner_note: v })}
         rows={2}
         tools={['bold', 'furigana']}
-        hint="Hiện nổi bật trong lời giải, ví dụ khi câu có điểm chưa chặt (FR-EXP-06)."
+        hint="Hiện nổi bật trong lời giải, ví dụ khi câu có điểm chưa chặt."
       />
 
       <ExplanationEditor value={draft.explanation} onChange={(explanation) => update({ explanation })} />

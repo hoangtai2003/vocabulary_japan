@@ -43,8 +43,25 @@ export async function changePassword(user: User, sessionId: string, currentPassw
 /**
  * DELETE /me. Đúng mật khẩu thì xóa người dùng; phiên, trạng thái từ, lịch sử ôn, danh sách
  * hằng ngày và quiz bị xóa theo (onDelete: Cascade trong schema).
+ *
+ * Hệ thống luôn còn ít nhất một admin (FR-044): admin duy nhất xóa mình thì trả 409 LAST_ADMIN.
+ * Khóa mọi dòng admin (FOR UPDATE) trước khi đếm để hai admin cùng xóa một lúc không làm hệ thống
+ * mất hết quản trị viên: người thứ hai phải chờ, đếm lại và bị từ chối.
  */
 export async function deleteAccount(user: User, password: string) {
   await assertPassword(user, password, 'password');
-  await prisma.user.delete({ where: { id: user.id } });
+  await prisma.$transaction(async (tx) => {
+    if (user.role === 'admin') {
+      const admins = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM users WHERE role = 'admin' ORDER BY id FOR UPDATE`;
+      if (!admins.some((a) => a.id !== user.id)) {
+        throw new ApiError(
+          409,
+          'LAST_ADMIN',
+          'Bạn là quản trị viên duy nhất. Cần có thêm một quản trị viên khác trước khi xóa tài khoản này.',
+        );
+      }
+    }
+    await tx.user.delete({ where: { id: user.id } });
+  });
 }
