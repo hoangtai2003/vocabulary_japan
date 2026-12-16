@@ -1,13 +1,12 @@
 import { z } from 'zod';
 import { EXAM_STATUSES } from '../../domain/exam.ts';
+import { jlptLevelSchema, optionalJlptLevelSchema } from '../../utils/jlptLevel.ts';
 
 /**
  * Schema nội dung đề (SRS 2.0, mục 4.2), dùng chung cho API quản trị và file nhập đề (DR-EX-11).
  * Ở đây chỉ chặn kiểu và độ dài; luật nghiệp vụ (đủ 4 lựa chọn, thứ tự câu ★, cú pháp đánh dấu…)
  * nằm ở domain/exam.ts → validateExam, để bản nháp đang soạn dở vẫn lưu được.
  */
-
-const LEVELS = ['N5', 'N4', 'N3'] as const;
 
 const text = (max: number) => z.string({ error: 'Phải là chuỗi' }).max(max, `Tối đa ${max} ký tự`);
 const requiredText = (label: string, max: number) =>
@@ -33,7 +32,6 @@ function updateSchema<T extends z.ZodRawShape>(shape: T) {
   return z.object(fields) as unknown as z.ZodType<Partial<z.output<z.ZodObject<T>>>>;
 }
 
-export const levelSchema = z.enum(LEVELS, { error: 'Cấp độ không hợp lệ' });
 
 export const grammarSchema = z.object({
   pattern: requiredText('mẫu ngữ pháp', 300),
@@ -69,7 +67,7 @@ export const attachmentSchema = z.object({
 
 const examInfoFields = {
   title: requiredText('tên đề', 120),
-  level: levelSchema,
+  level: jlptLevelSchema,
   difficulty: z
     .string()
     .trim()
@@ -88,7 +86,7 @@ export type ExamInfoInput = z.infer<typeof examInfoSchema>;
 export const statusSchema = z.object({ status: z.enum(EXAM_STATUSES as [string, ...string[]], { error: 'Trạng thái không hợp lệ' }) });
 
 export const adminExamListQuerySchema = z.object({
-  level: levelSchema.optional().or(z.literal('').transform(() => undefined)),
+  level: optionalJlptLevelSchema,
   status: z
     .enum(EXAM_STATUSES as [string, ...string[]], { error: 'Trạng thái không hợp lệ' })
     .optional()
@@ -195,7 +193,7 @@ export type OrderInput = z.infer<typeof orderSchema>;
 // ---------- Dạng mondai (mục 2.2) ----------
 
 const mondaiTypeFields = {
-  level: levelSchema,
+  level: jlptLevelSchema,
   section_title: requiredText('phần thi', 80),
   label_ja: requiredText('tên tiếng Nhật', 80),
   name_vi: requiredText('tên tiếng Việt', 120),

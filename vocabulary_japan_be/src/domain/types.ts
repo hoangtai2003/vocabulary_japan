@@ -5,7 +5,13 @@
  */
 import type { SrsState, WordStatus } from './srs.ts';
 
-export type JlptLevel = 'N5' | 'N4' | 'N3';
+/**
+ * Cấp độ JLPT app hỗ trợ, xếp từ dễ đến khó. Đây là nơi duy nhất liệt kê cấp độ ở backend: schema
+ * zod lấy từ src/utils/jlptLevel.ts. Bản chép ở frontend: src/types/word.ts.
+ * Thêm cấp mới (N2, N1): xem mục "Thêm cấp độ JLPT" trong README.
+ */
+export const JLPT_LEVELS = ['N5', 'N4', 'N3'] as const;
+export type JlptLevel = (typeof JLPT_LEVELS)[number];
 
 export type WordType =
   | 'noun'

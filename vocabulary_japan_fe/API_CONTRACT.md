@@ -229,6 +229,7 @@ Những điểm hợp đồng gốc chưa nói rõ. Mock (`src/test/mock/handler
 
 ### B. Quy ước chung
 
+- `JlptLevel` hiện là `'N5' | 'N4' | 'N3'`, xếp từ dễ đến khó; mọi danh sách có sắp theo cấp độ đều theo thứ tự này. Cấp độ ngoài danh sách (kể cả N2, N1 khi chưa thêm) trả 400 `VALIDATION_ERROR` với `fields.level = "Cấp độ không hợp lệ"`, ở cả body lẫn query lọc. Query lọc để trống `level` thì không lọc.
 - Tham số boolean trên query (`favorite`) gửi dưới dạng `true`. Server chấp nhận cả `true` và `1`.
 - `page` bắt đầu từ 1. `page_size` tối đa 100. Giá trị không hợp lệ thì dùng mặc định.
 - Email được trim và chuyển về chữ thường trước khi lưu và so sánh.

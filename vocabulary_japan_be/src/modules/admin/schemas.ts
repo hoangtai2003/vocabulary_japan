@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { paginationSchema } from '../../utils/pagination.ts';
+import { jlptLevelSchema, optionalJlptLevelSchema } from '../../utils/jlptLevel.ts';
 
 const WORD_TYPES = [
   'noun',
@@ -79,7 +80,7 @@ const wordFieldsSchema = z.object({
     .min(1, 'Nhập ít nhất một nghĩa')
     .max(10, 'Tối đa 10 nghĩa'),
   type: z.enum(WORD_TYPES, { error: 'Loại từ không hợp lệ' }),
-  level: z.enum(['N5', 'N4', 'N3'], { error: 'Cấp độ không hợp lệ' }),
+  level: jlptLevelSchema,
   topic_id: requiredText('chủ đề', 40),
   example_jp: optionalText('câu ví dụ', 200),
   example_kana: optionalText('câu ví dụ bằng kana', 200),
@@ -103,10 +104,7 @@ export const adminListQuerySchema = paginationSchema.extend({
     .max(100, 'Từ khóa tối đa 100 ký tự')
     .optional()
     .transform((v) => (v ? v : undefined)),
-  level: z
-    .enum(['N5', 'N4', 'N3'], { error: 'Cấp độ không hợp lệ' })
-    .optional()
-    .or(z.literal('').transform(() => undefined)),
+  level: optionalJlptLevelSchema,
   topic: z
     .string()
     .trim()

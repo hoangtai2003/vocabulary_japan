@@ -1,3 +1,4 @@
+import type { JlptLevel } from '../domain/types.ts';
 import type { User } from '../generated/prisma/client.ts';
 
 /** User trong hợp đồng API. Không bao giờ có password_hash. */
@@ -9,7 +10,7 @@ export interface UserJson {
   created_at: string;
   settings: {
     daily_goal: number;
-    level: 'N5' | 'N4' | 'N3';
+    level: JlptLevel;
     theme: 'light' | 'dark' | 'system';
   };
 }

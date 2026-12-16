@@ -1,4 +1,9 @@
-export type JlptLevel = 'N5' | 'N4' | 'N3';
+/**
+ * Cấp độ JLPT app hỗ trợ, xếp từ dễ đến khó. Đây là nơi duy nhất liệt kê cấp độ ở frontend: ô chọn,
+ * bộ lọc, schema zod và mock đều lấy từ đây. Bản chép ở backend: src/domain/types.ts.
+ */
+export const JLPT_LEVELS = ['N5', 'N4', 'N3'] as const;
+export type JlptLevel = (typeof JLPT_LEVELS)[number];
 
 export type WordType =
   | 'noun'
@@ -63,8 +68,6 @@ export type WordWithState = Word & UserWordState;
 
 /** Dữ liệu tạo/sửa từ ở trang Quản trị: Word không có id. */
 export type WordInput = Omit<Word, 'id'>;
-
-export const JLPT_LEVELS = ['N5', 'N4', 'N3'] as const satisfies readonly JlptLevel[];
 
 export const WORD_TYPES = [
   'noun',
