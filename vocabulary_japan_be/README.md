@@ -1,6 +1,6 @@
 # Sổ luyện chữ — Backend
 
-REST API cho app học từ vựng tiếng Nhật (JLPT N5–N4). Node.js 24 + Express 5 + TypeScript + PostgreSQL (Prisma 7).
+REST API cho app học từ vựng tiếng Nhật (JLPT N5–N3). Node.js 24 + Express 5 + TypeScript + PostgreSQL (Prisma 7).
 
 Hợp đồng API (nguồn sự thật cho cả frontend và backend): [`../vocabulary_japan_fe/API_CONTRACT.md`](../vocabulary_japan_fe/API_CONTRACT.md).
 Cấu trúc thư mục và mô tả từng file: [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md).
@@ -92,6 +92,17 @@ Lưu ý:
 1. Sửa file ở `prisma/seed-data/`.
 2. Chép sang frontend rồi chạy `npm test` ở đó để kiểm tra dữ liệu hợp lệ: `cp prisma/seed-data/*.json ../vocabulary_japan_fe/src/test/mock/data/`.
 3. `npm run db:seed`. Seed chỉ **thêm** từ còn thiếu (theo id), không ghi đè từ đã có, nên không mất chỉnh sửa đã làm ở trang Quản trị. Muốn áp dụng lại toàn bộ dữ liệu gốc trên máy dev thì dùng `npm run db:reset`.
+
+## Thêm cấp độ JLPT (N2, N1)
+
+App đang hỗ trợ N5, N4, N3. Danh sách cấp độ chỉ nằm ở hai nơi, mỗi bên một nơi: `src/domain/types.ts` (backend) và `../vocabulary_japan_fe/src/types/word.ts` (frontend), cùng tên `JLPT_LEVELS`. Schema zod, ô chọn và bộ lọc đều lấy từ đó. Khi thêm một cấp:
+
+1. **Hợp đồng**: sửa kiểu `JlptLevel` trong `API_CONTRACT.md` (phụ lục B).
+2. **DB**: thêm giá trị vào `enum JlptLevel` trong `prisma/schema.prisma` **theo đúng thứ tự dễ → khó** (N5, N4, N3, N2, N1), vì danh sách từ sắp theo thứ tự khai báo enum. Chạy `npm run db:migrate` và kiểm tra SQL sinh ra có `ALTER TYPE … ADD VALUE … AFTER` đúng chỗ.
+3. **Danh sách cấp độ**: thêm vào `JLPT_LEVELS` ở cả hai bên. Nếu thiếu một bên, typecheck báo lỗi ở `src/utils/jlptLevel.ts` (backend so `JLPT_LEVELS` với enum của Prisma).
+4. **Cấu trúc đề**: thêm cấp vào `STANDARD_SECTIONS` trong `src/domain/exam.ts` và bản chép `../vocabulary_japan_fe/src/utils/exam.ts` (typecheck sẽ báo thiếu). N2, N1 gộp từ vựng, ngữ pháp và đọc hiểu thành một phần thi, khác N5–N3. Thêm dạng mondai của cấp đó vào `prisma/exams.ts` nếu cần.
+5. **Dữ liệu**: thêm từ vựng của cấp mới (mục "Thêm từ vựng") trước khi mở cho người dùng, để không ai chọn được một cấp chưa có từ.
+6. Sửa các chỗ ghi "N5–N3" (trang đăng ký, `index.html`, README, `CLAUDE.md`), rồi chạy typecheck và test ở cả hai bên.
 
 ## Luyện đề JLPT (SRS 2.0)
 

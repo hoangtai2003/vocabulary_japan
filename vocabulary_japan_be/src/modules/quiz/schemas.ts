@@ -1,9 +1,10 @@
 import { z } from 'zod';
+import { jlptLevelSchema } from '../../utils/jlptLevel.ts';
 
 /** POST /quiz/start — thông báo lỗi giống mock frontend. */
 export const startQuizSchema = z.object({
   mode: z.enum(['jp_vi', 'vi_jp'], { error: 'Chọn chế độ Nhật → Việt hoặc Việt → Nhật' }),
-  level: z.enum(['N5', 'N4', 'N3'], { error: 'Cấp độ không hợp lệ' }),
+  level: jlptLevelSchema,
   count: z.union([z.literal(10), z.literal(20), z.literal(30)], { error: 'Số câu là 10, 20 hoặc 30' }),
 });
 export type StartQuizInput = z.infer<typeof startQuizSchema>;

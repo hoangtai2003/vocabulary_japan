@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { paginationSchema } from '../../utils/pagination.ts';
+import { optionalJlptLevelSchema } from '../../utils/jlptLevel.ts';
 
 const optionalText = z
   .string()
@@ -9,10 +10,7 @@ const optionalText = z
 
 /** GET /words: level, topic, q, favorite, status, page, page_size. Rỗng = không lọc. */
 export const listWordsQuerySchema = paginationSchema.extend({
-  level: z
-    .enum(['N5', 'N4', 'N3'], { error: 'Cấp độ không hợp lệ' })
-    .optional()
-    .or(z.literal('').transform(() => undefined)),
+  level: optionalJlptLevelSchema,
   topic: optionalText,
   q: optionalText.pipe(z.string().max(100, 'Từ khóa tối đa 100 ký tự').optional()),
   status: z

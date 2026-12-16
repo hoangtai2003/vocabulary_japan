@@ -1,9 +1,8 @@
 import { z } from 'zod';
-
-const level = z.enum(['N5', 'N4', 'N3'], { error: 'Cấp độ không hợp lệ' });
+import { jlptLevelSchema, optionalJlptLevelSchema } from '../../utils/jlptLevel.ts';
 
 export const examListQuerySchema = z.object({
-  level: level.optional().or(z.literal('').transform(() => undefined)),
+  level: optionalJlptLevelSchema,
 });
 
 /**
@@ -50,13 +49,13 @@ export type AnswerInput = z.infer<typeof answerSchema>;
 export const positionSchema = z.object({ question_id: z.string().min(1, 'Thiếu câu hỏi') });
 
 export const byTypeSchema = z.object({
-  level,
+  level: jlptLevelSchema,
   mondai_type: z.string({ error: 'Chọn dạng mondai' }).min(1, 'Chọn dạng mondai'),
   count: z.number({ error: 'Số câu phải là số' }).int().min(1).max(50).default(10),
 });
 
 export const wrongReviewSchema = z.object({
-  level: level.optional(),
+  level: jlptLevelSchema.optional(),
   limit: z.number().int().min(1).max(50).default(20),
 });
 

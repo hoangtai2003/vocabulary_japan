@@ -1,6 +1,6 @@
 # Sổ luyện chữ (jpvocab)
 
-App học từ vựng và luyện đề JLPT (N5–N4) cho người Việt. Monorepo gồm hai phần:
+App học từ vựng và luyện đề JLPT (N5–N3) cho người Việt. Monorepo gồm hai phần:
 
 | Thư mục | Công nghệ |
 |---|---|

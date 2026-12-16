@@ -47,7 +47,7 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       title="Tạo tài khoản"
-      intro="Mỗi ngày 5–20 từ N5–N4. Mất chưa tới một phút để bắt đầu."
+      intro="Mỗi ngày 5–20 từ, từ N5 đến N3. Mất chưa tới một phút để bắt đầu."
       footer={
         <>
           Đã có tài khoản?{' '}

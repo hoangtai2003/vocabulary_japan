@@ -33,8 +33,8 @@ function nextWordId(db: MockDb): string {
   return `w${String(max + 1).padStart(3, '0')}`;
 }
 
-/** Thứ tự cấp độ khi sắp xếp: N5 → N4 → N3 (dễ → khó), giống thứ tự enum ở backend. */
-const LEVEL_ORDER: Record<string, number> = { N5: 0, N4: 1, N3: 2 };
+/** Thứ tự cấp độ khi sắp xếp: theo JLPT_LEVELS (dễ → khó), giống thứ tự enum ở backend. */
+const LEVEL_ORDER: Record<string, number> = Object.fromEntries(JLPT_LEVELS.map((level, i) => [level, i]));
 
 /**
  * Validate body tạo/sửa từ bằng schema dùng chung, kiểm tra chủ đề tồn tại và không trùng

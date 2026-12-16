@@ -36,7 +36,7 @@ import { applyApiErrors } from '@/utils/formErrors';
 
 const createSchema = z.object({
   title: z.string().trim().min(1, 'Nhập tên đề').max(120, 'Tối đa 120 ký tự'),
-  level: z.enum(['N5', 'N4', 'N3']),
+  level: z.enum(JLPT_LEVELS),
   difficulty: z.string().trim().max(40, 'Tối đa 40 ký tự'),
   source: z.string().trim().min(1, 'Nhập nguồn của đề').max(200, 'Tối đa 200 ký tự'),
 });

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { displayNameSchema, newPasswordSchema } from '../auth/schemas.ts';
 import { PASSWORD_MAX } from '../../utils/password.ts';
+import { jlptLevelSchema } from '../../utils/jlptLevel.ts';
 
 /**
  * PUT /me/settings — Partial<UserSettings>. Trường lạ bị từ chối (strict), giống mock frontend.
@@ -9,7 +10,7 @@ import { PASSWORD_MAX } from '../../utils/password.ts';
 export const settingsSchema = z
   .object({
     daily_goal: z.union([z.literal(5), z.literal(10), z.literal(20)], { error: 'Số từ mỗi ngày là 5, 10 hoặc 20' }),
-    level: z.enum(['N5', 'N4', 'N3'], { error: 'Cấp độ không hợp lệ' }),
+    level: jlptLevelSchema,
     theme: z.enum(['light', 'dark', 'system'], { error: 'Giao diện không hợp lệ' }),
   })
   .partial()

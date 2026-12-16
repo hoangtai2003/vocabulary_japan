@@ -1,6 +1,6 @@
 # Sổ luyện chữ — Frontend
 
-App học từ vựng tiếng Nhật (JLPT N5–N4). React 18 + TypeScript + Vite + Tailwind v4, TanStack Query, React Router.
+App học từ vựng tiếng Nhật (JLPT N5–N3). React 18 + TypeScript + Vite + Tailwind v4, TanStack Query, React Router.
 
 Hợp đồng API (nguồn sự thật cho cả frontend và backend): [`API_CONTRACT.md`](API_CONTRACT.md).
 Thiết kế giao diện: [`DESIGN.md`](DESIGN.md). Cấu trúc thư mục và mô tả từng file: [`PROJECT_STRUCTURE.md`](PROJECT_STRUCTURE.md).
