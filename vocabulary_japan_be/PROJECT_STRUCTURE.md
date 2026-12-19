@@ -25,7 +25,7 @@ Cột "GĐ" là giai đoạn tạo file (prompt backend, mục 10). ✅ = đã c
 │   ├── seed.ts                ✅ 2  Chủ đề + từ (qua vocabulary.ts); khi ≠ production: 2 tài khoản mẫu + lịch sử mẫu
 │   ├── vocabulary.ts          ✅ 5  Đọc seed-data, thêm chủ đề/từ còn thiếu — dùng chung cho seed và test
 │   ├── exams.ts               ✅ 2.0 11 dạng mondai N4 (mục 2.2), đọc đề mẫu — dùng chung cho seed và test
-│   └── seed-data/             ✅ 2  words.json (416 từ), topics.json (15 chủ đề), nguồn gốc của bộ từ;
+│   └── seed-data/             ✅ 2  words.json (2286 từ), topics.json (15 chủ đề), nguồn gốc của bộ từ;
 │                                    exams/n4-de-luyen-11.json: đề mẫu số 11 (57 câu, lời giải đủ 6 mục)
 ├── src/
 │   ├── app.ts                 ✅ 1  Tạo Express app: helmet, CORS, pino-http, JSON 1 MB, cookie, router /api, 404, error handler
