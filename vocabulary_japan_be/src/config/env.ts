@@ -41,6 +41,14 @@ const envSchema = z
     TRUST_PROXY: z.string().default('loopback'),
     /** Thư mục lưu ảnh của bài đọc (SRS 2.0, NFR-EX-10); production trỏ vào volume riêng. */
     UPLOAD_DIR: z.string().min(1).default('uploads'),
+    /** Địa chỉ VOICEVOX engine tạo âm thanh cho từ; production là container voicevox trong mạng nội bộ. */
+    VOICEVOX_URL: z.string().url({ error: 'Phải là URL, ví dụ http://localhost:50021' }).default('http://localhost:50021'),
+    /** Mã giọng (style id, xem GET /speakers của engine). Đổi giọng thì đổi cả VOICEVOX_CREDIT. */
+    VOICEVOX_SPEAKER: z.coerce.number().int().min(0).default(2),
+    /** Ghi công giọng đọc, bắt buộc theo điều khoản của VOICEVOX. */
+    VOICEVOX_CREDIT: z.string().min(1).default('VOICEVOX:四国めたん'),
+    /** Lệnh ffmpeg dùng để đổi WAV sang MP3. */
+    FFMPEG_PATH: z.string().min(1).default('ffmpeg'),
   })
   .superRefine((env, ctx) => {
     if (env.COOKIE_SAME_SITE === 'none' && !env.COOKIE_SECURE) {

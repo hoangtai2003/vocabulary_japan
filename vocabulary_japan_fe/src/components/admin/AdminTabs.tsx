@@ -4,13 +4,14 @@ import { cn } from '@/utils/cn';
 const TABS = [
   { to: '/quan-tri', label: 'Kho từ vựng', end: true },
   { to: '/quan-tri/de-thi', label: 'Đề thi', end: false },
+  { to: '/quan-tri/am-thanh', label: 'Âm thanh', end: false },
   { to: '/quan-tri/nguoi-dung', label: 'Người dùng', end: false },
 ];
 
-/** Ba khu vực của trang Quản trị: kho từ vựng, đề thi và người dùng. */
+/** Các khu vực của trang Quản trị. */
 export function AdminTabs() {
   return (
-    <nav aria-label="Khu vực quản trị" className="-mt-2 mb-5 flex gap-1 border-b border-rule">
+    <nav aria-label="Khu vực quản trị" className="-mt-2 mb-5 flex flex-wrap gap-x-1 border-b border-rule">
       {TABS.map((tab) => (
         <NavLink
           key={tab.to}

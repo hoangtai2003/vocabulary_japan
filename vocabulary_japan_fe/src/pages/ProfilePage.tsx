@@ -1,4 +1,5 @@
 import { PageHeader } from '@/components/layout/PageHeader';
+import { AudioCredit } from '@/components/audio/AudioCredit';
 import { DataSection } from '@/components/profile/DataSection';
 import { DisplayNameForm } from '@/components/profile/DisplayNameForm';
 import { PasswordForm } from '@/components/profile/PasswordForm';
@@ -44,6 +45,9 @@ export default function ProfilePage() {
         </ProfileSection>
         <ProfileSection title="Dữ liệu của bạn">
           <DataSection />
+        </ProfileSection>
+        <ProfileSection title="Giới thiệu">
+          <AudioCredit />
         </ProfileSection>
       </div>
     </div>

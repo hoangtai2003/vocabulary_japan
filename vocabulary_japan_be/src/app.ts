@@ -9,6 +9,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.ts';
 import { originCheck } from './middleware/originCheck.ts';
 import { createRateLimiters } from './middleware/rateLimit.ts';
 import { adminRouter } from './modules/admin/routes.ts';
+import { createAudioRouter } from './modules/audio/routes.ts';
 import { createAuthRouter } from './modules/auth/routes.ts';
 import { examsRouter } from './modules/exams/routes.ts';
 import { meRouter } from './modules/me/routes.ts';
@@ -17,6 +18,7 @@ import { reviewsRouter } from './modules/reviews/routes.ts';
 import { statsRouter } from './modules/stats/routes.ts';
 import { wordsRouter } from './modules/words/routes.ts';
 import { kanjiRouter } from './modules/kanji/routes.ts';
+import { listeningRouter } from './modules/listening/routes.ts';
 import { healthRouter } from './modules/health/routes.ts';
 
 /**
@@ -41,6 +43,7 @@ export function createApp(): Express {
 
   const limiters = createRateLimiters();
   const apiRouter = express.Router();
+  apiRouter.use(createAudioRouter(limiters.audio));
   apiRouter.use(limiters.api);
   apiRouter.use(originCheck);
   apiRouter.use(healthRouter);
@@ -48,6 +51,7 @@ export function createApp(): Express {
   apiRouter.use(wordsRouter);
   apiRouter.use(reviewsRouter);
   apiRouter.use(kanjiRouter);
+  apiRouter.use(listeningRouter);
   apiRouter.use(quizRouter);
   apiRouter.use(examsRouter);
   apiRouter.use(statsRouter);

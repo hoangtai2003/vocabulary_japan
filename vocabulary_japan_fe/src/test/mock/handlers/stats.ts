@@ -36,6 +36,7 @@ export const statsHandlers = [
         total_learned: states.filter((s) => s.status !== 'new').length,
         mastered: states.filter((s) => s.status === 'mastered').length,
         due_today: dueWords(db, user.id, now).length,
+        listened: 0,
         today: {
           new_learned: new Set(todayLogs.filter((r) => r.was_new).map((r) => r.word_id)).size,
           reviewed: todayLogs.filter((r) => !r.was_new).length,

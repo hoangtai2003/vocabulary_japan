@@ -63,7 +63,11 @@ Xem chú thích đầy đủ trong `.env.example`. Server kiểm tra mọi biế
 | `APP_TIMEZONE` | `Asia/Ho_Chi_Minh` | múi giờ tính "hôm nay", tuần, streak |
 | `LOG_LEVEL` | `info` | |
 | `TRUST_PROXY` | `loopback` | chỉ tin header X-Forwarded-* từ proxy trên cùng máy |
-| `UPLOAD_DIR` | `uploads` | thư mục ảnh của bài đọc đề thi; Docker đặt `/app/uploads` (volume riêng) |
+| `UPLOAD_DIR` | `uploads` | thư mục ảnh của bài đọc đề thi và âm thanh của từ (`audio/`); Docker đặt `/app/uploads` (volume riêng) |
+| `VOICEVOX_URL` | `http://localhost:50021` | engine VOICEVOX đọc từ thành âm thanh. Không chạy engine thì app vẫn dùng được, từ mới báo Lỗi ở Quản trị → Âm thanh và tạo lại được sau |
+| `VOICEVOX_SPEAKER` | `2` | số của giọng (xem `GET /speakers` của engine) |
+| `VOICEVOX_CREDIT` | `VOICEVOX:四国めたん` | tên ghi công hiện trong app; đổi giọng thì đổi theo |
+| `FFMPEG_PATH` | `ffmpeg` | lệnh ffmpeg, đổi WAV sang MP3 |
 
 ## Kết nối với frontend
 
@@ -109,6 +113,16 @@ App đang hỗ trợ N5, N4, N3. Danh sách cấp độ chỉ nằm ở hai nơi
 - Định dạng file nhập đề: [EXAM_IMPORT_FORMAT.md](EXAM_IMPORT_FORMAT.md). Đề mẫu: `prisma/seed-data/exams/n4-de-luyen-11.json`.
 - Ảnh của bài đọc lưu ở `UPLOAD_DIR` (mặc định `uploads/`, không đưa lên git; Docker: volume `uploads`).
 - Endpoint và kiểu dữ liệu: `../vocabulary_japan_fe/API_CONTRACT.md`, mục "Luyện đề JLPT" và phụ lục J.
+
+## Âm thanh cách đọc
+
+Thêm từ, sửa cách đọc hoặc chạy seed thì từ được xếp vào hàng đợi trong database; API tự gọi VOICEVOX, đổi sang MP3 bằng ffmpeg và lưu ở `UPLOAD_DIR/audio`. Để có âm thanh trên máy dev, cài ffmpeg rồi chạy engine:
+
+```bash
+docker run --rm -p 127.0.0.1:50021:50021 voicevox/voicevox_engine:cpu-0.26.2
+```
+
+Xem tiến độ, nghe thử và tạo lại ở Quản trị → Âm thanh. Luật chi tiết: phụ lục M của `API_CONTRACT.md`.
 
 ## Deploy
 

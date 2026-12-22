@@ -22,6 +22,9 @@ FROM node:24-slim
 ENV NODE_ENV=production
 WORKDIR /app
 
+# ffmpeg đổi WAV của VOICEVOX sang MP3 (FR-087).
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+
 COPY --from=build /app/package.json /app/prisma.config.ts ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
@@ -30,7 +33,7 @@ COPY --from=build /app/prisma ./prisma
 # nên không cần tsx trong image chạy.
 COPY --from=build /app/src ./src
 
-# Thư mục ảnh của bài đọc (SRS 2.0, NFR-EX-10): gắn volume riêng ở docker-compose.yml. Tạo sẵn và
+# Thư mục ảnh của bài đọc (SRS 2.0, NFR-EX-10) và âm thanh của từ: gắn volume riêng ở docker-compose.yml. Tạo sẵn và
 # giao cho user node, để volume mới tạo lần đầu nhận đúng quyền ghi.
 RUN mkdir -p /app/uploads && chown node:node /app/uploads
 ENV UPLOAD_DIR=/app/uploads

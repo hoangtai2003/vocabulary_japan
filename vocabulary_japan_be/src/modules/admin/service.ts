@@ -4,6 +4,8 @@ import { Prisma } from '../../generated/prisma/client.ts';
 import { toWordJson } from '../../serializers/word.ts';
 import { ApiError } from '../../utils/ApiError.ts';
 import { escapeLike } from '../../utils/like.ts';
+import { enqueueAudio, wakeAudioWorker } from '../audio/queue.ts';
+import { deleteAudio } from '../audio/storage.ts';
 import { paginated, skipTake } from '../../utils/pagination.ts';
 import type { AdminListQuery, SortField, WordInput } from './schemas.ts';
 
@@ -86,11 +88,17 @@ function rethrowUnique(error: unknown): never {
   throw error;
 }
 
-/** POST /admin/words → Word mới (id uuid). */
+/** POST /admin/words → Word mới (id uuid). Âm thanh tạo sau, ở hàng đợi (FR-087). */
 export async function createWord(input: WordInput) {
   await assertWritable(input);
   try {
-    return toWordJson(await prisma.word.create({ data: toWordData(input) }));
+    const word = await prisma.$transaction(async (tx) => {
+      const created = await tx.word.create({ data: toWordData(input) });
+      await enqueueAudio(tx, [created]);
+      return created;
+    });
+    wakeAudioWorker();
+    return toWordJson(word);
   } catch (error) {
     rethrowUnique(error);
   }
@@ -98,10 +106,20 @@ export async function createWord(input: WordInput) {
 
 /** PUT /admin/words/:id → Word đã sửa. Trạng thái học của người dùng với từ này giữ nguyên. */
 export async function updateWord(id: string, input: WordInput) {
-  if (!(await prisma.word.findUnique({ where: { id }, select: { id: true } }))) throw notFound();
+  const before = await prisma.word.findUnique({ where: { id }, select: { kana: true } });
+  if (!before) throw notFound();
   await assertWritable(input, id);
   try {
-    return toWordJson(await prisma.word.update({ where: { id }, data: toWordData(input) }));
+    // Chỉ tạo lại âm thanh khi cách đọc đổi (BR-237).
+    const readingChanged = before.kana !== input.kana;
+    const word = await prisma.$transaction(async (tx) => {
+      const updated = await tx.word.update({ where: { id }, data: toWordData(input) });
+      if (!readingChanged) return updated;
+      await enqueueAudio(tx, [updated]);
+      return tx.word.findUniqueOrThrow({ where: { id } });
+    });
+    if (readingChanged) wakeAudioWorker();
+    return toWordJson(word);
   } catch (error) {
     rethrowUnique(error);
   }
@@ -109,9 +127,12 @@ export async function updateWord(id: string, input: WordInput) {
 
 /**
  * DELETE /admin/words/:id. user_words và review_logs của từ bị xóa theo (onDelete: Cascade).
+ * File âm thanh của từ cũng bị xóa (BR-240).
  * Danh sách từ mới hôm nay (daily_new_words) tự bỏ qua id không còn tồn tại khi đọc.
  */
 export async function deleteWord(id: string) {
+  const word = await prisma.word.findUnique({ where: { id }, select: { audioPath: true } });
   const { count } = await prisma.word.deleteMany({ where: { id } });
   if (count === 0) throw notFound();
+  if (word?.audioPath) await deleteAudio(word.audioPath);
 }

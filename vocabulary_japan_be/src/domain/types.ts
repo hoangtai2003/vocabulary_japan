@@ -40,6 +40,8 @@ export interface Word {
   example_kana: string;
   example_romaji: string;
   example_vi: string;
+  /** Đường dẫn âm thanh, null khi chưa có (phụ lục M) */
+  audio_url: string | null;
 }
 
 export interface UserWordState extends SrsState {

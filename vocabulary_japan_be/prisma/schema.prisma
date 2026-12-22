@@ -47,43 +47,65 @@ enum KanjiPrompt {
   meaning
 }
 
+/**
+ * Trạng thái file âm thanh của từ: Chưa có, Đang tạo, Đã có, Lỗi (FR-087).
+ */
+enum AudioStatus {
+  none
+  pending
+  ready
+  error
+}
+
+/**
+ * Dạng câu luyện nghe: nghe chọn nghĩa, nghe chép (BR-247).
+ */
+enum ListeningKind {
+  meaning
+  dictation
+}
+
 enum UserStatus {
   active
   locked
 }
 
 model User {
-  id             String           @id @default(uuid())
-  email          String           @unique // lưu dạng chữ thường
-  passwordHash   String           @map("password_hash")
-  displayName    String           @map("display_name")
-  role           Role             @default(user)
-  dailyGoal      Int              @default(10) @map("daily_goal") // 5 | 10 | 20, kiểm tra bằng zod
-  level          JlptLevel        @default(N5)
-  theme          Theme            @default(system)
-  status         UserStatus       @default(active)
-  lockReason     String           @default("") @map("lock_reason") // chỉ admin thấy (BR-223)
-  groupId        String?          @map("group_id") // null với admin
-  lastStudiedAt  DateTime?        @map("last_studied_at") @db.Timestamptz(3) // BR-232; quiz bị dọn sau 2 giờ nên phải lưu riêng
-  searchText     String           @default("") @map("search_text") // tên và email đã bỏ dấu, viết thường
-  newKanjiPerDay Int              @default(5) @map("new_kanji_per_day") // 3 | 5 | 10, kiểm tra bằng zod
-  kanjiPrompt    KanjiPrompt      @default(random) @map("kanji_prompt")
-  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  sessions       Session[]
-  userWords      UserWord[]
-  reviewLogs     ReviewLog[]
-  dailyNewWords  DailyNewWord[]
-  quizSessions   QuizSession[]
-  attempts       Attempt[]
-  wrongQuestions WrongQuestion[]
-  questionEdits  QuestionEdit[]
-  userKanji      UserKanji[]
-  kanjiLogs      KanjiReviewLog[]
-  dailyNewKanji  DailyNewKanji[]
+  id                 String           @id @default(uuid())
+  email              String           @unique // lưu dạng chữ thường
+  passwordHash       String           @map("password_hash")
+  displayName        String           @map("display_name")
+  role               Role             @default(user)
+  dailyGoal          Int              @default(10) @map("daily_goal") // 5 | 10 | 20, kiểm tra bằng zod
+  level              JlptLevel        @default(N5)
+  theme              Theme            @default(system)
+  status             UserStatus       @default(active)
+  lockReason         String           @default("") @map("lock_reason") // chỉ admin thấy (BR-223)
+  groupId            String?          @map("group_id") // null với admin
+  lastStudiedAt      DateTime?        @map("last_studied_at") @db.Timestamptz(3) // BR-232; quiz bị dọn sau 2 giờ nên phải lưu riêng
+  searchText         String           @default("") @map("search_text") // tên và email đã bỏ dấu, viết thường
+  newKanjiPerDay     Int              @default(5) @map("new_kanji_per_day") // 3 | 5 | 10, kiểm tra bằng zod
+  kanjiPrompt        KanjiPrompt      @default(random) @map("kanji_prompt")
+  autoPlayAudio      Boolean          @default(false) @map("auto_play_audio") // tự phát âm khi lật thẻ
+  listeningNewPerDay Int              @default(10) @map("listening_new_per_day") // 5 | 10 | 20, kiểm tra bằng zod
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  sessions           Session[]
+  userWords          UserWord[]
+  reviewLogs         ReviewLog[]
+  dailyNewWords      DailyNewWord[]
+  quizSessions       QuizSession[]
+  attempts           Attempt[]
+  wrongQuestions     WrongQuestion[]
+  questionEdits      QuestionEdit[]
+  userKanji          UserKanji[]
+  kanjiLogs          KanjiReviewLog[]
+  dailyNewKanji      DailyNewKanji[]
+  listeningCards     ListeningCard[]
+  listeningLogs      ListeningLog[]
   // Không cho xóa nhóm còn thành viên; phải chuyển thành viên trước.
-  group          PermissionGroup? @relation(fields: [groupId], references: [id], onDelete: Restrict)
-  auditActions   AuditLog[]       @relation("actor")
-  auditEntries   AuditLog[]       @relation("target")
+  group              PermissionGroup? @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  auditActions       AuditLog[]       @relation("actor")
+  auditEntries       AuditLog[]       @relation("target")
 
   @@index([groupId])
   @@map("users")
@@ -151,28 +173,37 @@ model Topic {
 }
 
 model Word {
-  id            String      @id @default(uuid()) // từ seed giữ id frontend (w001...); từ admin tạo mới dùng uuid
-  kanji         String?
-  kana          String
-  romaji        String
-  meaningsVi    String[]    @map("meanings_vi")
-  type          String // giá trị theo WordType trong hợp đồng
-  level         JlptLevel
-  topicId       String      @map("topic_id")
-  exampleJp     String      @map("example_jp")
-  exampleKana   String      @map("example_kana")
-  exampleRomaji String      @map("example_romaji")
-  exampleVi     String      @map("example_vi")
-  searchText    String      @map("search_text") // kanji, kana, romaji, nghĩa đã bỏ dấu, viết thường (mục 3.2)
-  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
-  topic         Topic       @relation(fields: [topicId], references: [id])
-  userWords     UserWord[]
-  reviewLogs    ReviewLog[]
-  kanjiExamples Kanji[]
+  id               String          @id @default(uuid()) // từ seed giữ id frontend (w001...); từ admin tạo mới dùng uuid
+  kanji            String?
+  kana             String
+  romaji           String
+  meaningsVi       String[]        @map("meanings_vi")
+  type             String // giá trị theo WordType trong hợp đồng
+  level            JlptLevel
+  topicId          String          @map("topic_id")
+  exampleJp        String          @map("example_jp")
+  exampleKana      String          @map("example_kana")
+  exampleRomaji    String          @map("example_romaji")
+  exampleVi        String          @map("example_vi")
+  searchText       String          @map("search_text") // kanji, kana, romaji, nghĩa đã bỏ dấu, viết thường (mục 3.2)
+  audioStatus      AudioStatus     @default(none) @map("audio_status")
+  audioPath        String?         @map("audio_path") // tên file trong UPLOAD_DIR/audio/words; vẫn là file cũ trong lúc tạo lại
+  audioReadingHash String?         @map("audio_reading_hash") // băm của cách đọc và giọng đã dùng để tạo file
+  audioError       String          @default("") @map("audio_error") // lý do khi audio_status = error
+  createdAt        DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  topic            Topic           @relation(fields: [topicId], references: [id])
+  userWords        UserWord[]
+  reviewLogs       ReviewLog[]
+  kanjiExamples    Kanji[]
+  audioJobs        AudioJob[]
+  listeningCards   ListeningCard[]
+  listeningLogs    ListeningLog[]
 
   @@unique([kana, kanji, level])
   @@index([level, topicId])
+  // Trang Quản trị → Âm thanh đếm và lọc theo trạng thái.
+  @@index([audioStatus])
   @@map("words")
 }
 
@@ -610,4 +641,68 @@ model DailyNewKanji {
 
   @@id([userId, localDate])
   @@map("daily_new_kanji")
+}
+
+// ---------- Âm thanh của từ và luyện nghe (API_CONTRACT.md phụ lục M) ----------
+
+/**
+ * Hàng đợi tạo âm thanh. Mỗi từ có tối đa một việc chưa xong: migration có unique index từng phần
+ * trên word_id với finished_at IS NULL.
+ */
+model AudioJob {
+  id            String    @id @default(uuid())
+  wordId        String    @map("word_id")
+  attempts      Int       @default(0) // số lần đã thử và lỗi
+  nextAttemptAt DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  finishedAt    DateTime? @map("finished_at") @db.Timestamptz(3)
+  word          Word      @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  // Tiến trình nền lấy việc chưa xong, đến giờ thử, cũ nhất trước.
+  @@index([finishedAt, nextAttemptAt])
+  // Xóa từ thì xóa cascade theo word_id.
+  @@index([wordId])
+  @@map("audio_jobs")
+}
+
+/**
+ * Lịch ôn nghe, tách khỏi user_words (BR-251). Bản ghi chỉ có sau lần trả lời đầu tiên.
+ */
+model ListeningCard {
+  userId         String     @map("user_id")
+  wordId         String     @map("word_id")
+  status         WordStatus @default(new)
+  ease           Float      @default(2.5)
+  intervalDays   Int        @default(0) @map("interval_days")
+  repetitions    Int        @default(0)
+  dueAt          DateTime?  @map("due_at") @db.Timestamptz(3)
+  lastReviewedAt DateTime?  @map("last_reviewed_at") @db.Timestamptz(3)
+  firstLearnedAt DateTime?  @map("first_learned_at") @db.Timestamptz(3)
+  timesSeen      Int        @default(0) @map("times_seen") // số lần đã gặp, để chọn dạng câu (BR-247)
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word           Word       @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@id([userId, wordId])
+  @@index([userId, dueAt])
+  @@index([wordId])
+  @@map("listening_cards")
+}
+
+model ListeningLog {
+  id         String        @id @default(uuid())
+  userId     String        @map("user_id")
+  wordId     String        @map("word_id")
+  kind       ListeningKind
+  isCorrect  Boolean       @map("is_correct")
+  hintUsed   Boolean       @map("hint_used")
+  quality    Int
+  isNew      Boolean       @map("is_new") // lần nghe đầu tiên của từ
+  reviewedAt DateTime      @default(now()) @map("reviewed_at") @db.Timestamptz(3)
+  localDate  String        @map("local_date")
+  user       User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  word       Word          @relation(fields: [wordId], references: [id], onDelete: Cascade)
+
+  @@index([userId, localDate])
+  @@index([wordId])
+  @@map("listening_logs")
 }

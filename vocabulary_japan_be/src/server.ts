@@ -2,6 +2,7 @@ import { createApp } from './app.ts';
 import { env } from './config/env.ts';
 import { prisma } from './db/prisma.ts';
 import { logger } from './logger.ts';
+import { startAudioWorker, stopAudioWorker } from './modules/audio/queue.ts';
 import { deleteExpiredSessions } from './modules/auth/sessions.ts';
 import { deleteExpiredQuizzes } from './modules/quiz/service.ts';
 
@@ -29,12 +30,15 @@ void cleanupSessions();
 const cleanupTimer = setInterval(() => void cleanupSessions(), 24 * 60 * 60 * 1000);
 cleanupTimer.unref();
 
+startAudioWorker();
+
 /**
  * Tắt server êm khi nhận SIGINT/SIGTERM (Ctrl+C, systemd stop): ngừng nhận kết nối mới, chờ
  * request đang chạy xong. Quá 10 giây thì thoát cưỡng bức.
  */
 function shutdown(signal: string) {
   logger.info(`Nhận ${signal}, đang tắt server…`);
+  stopAudioWorker();
   server.close((error) => {
     void prisma.$disconnect().finally(() => {
       if (error) {

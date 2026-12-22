@@ -1,3 +1,4 @@
+import { ListeningCard } from '@/components/today/ListeningCard';
 import { FeatureLinks } from '@/components/today/FeatureLinks';
 import { ResumeCards } from '@/components/today/ResumeCards';
 import { TodaySkeleton } from '@/components/today/TodaySkeleton';
@@ -10,20 +11,28 @@ import { useAuth } from '@/hooks/useAuth';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useFeatures } from '@/hooks/useFeatures';
 import type { StatsOverview } from '@/types/api';
+import type { Feature } from '@/types/user';
 import { formatLongDate } from '@/utils/format';
 
 /**
- * Câu về chuỗi ngày học. Chỉ chấm thẻ và viết chữ mới tính chuỗi, nên người không có cả hai quyền
- * thì không được nhắc "học để giữ chuỗi" (họ không làm được).
+ * Câu về chuỗi ngày học. Chỉ chấm thẻ, viết chữ và luyện nghe mới tính chuỗi, nên người không có
+ * quyền nào trong ba quyền đó thì không được nhắc "học để giữ chuỗi" (họ không làm được).
  */
-function streakSentence(stats: StatsOverview, canFlashcards: boolean, canWriting: boolean): string | null {
+function streakSentence(stats: StatsOverview, can: (feature: Feature) => boolean): string | null {
   const days = stats.streak_days;
-  if (!canFlashcards && !canWriting) return days > 0 ? `Chuỗi ngày học: ${days} ngày.` : null;
+  const [first, short] = can('flashcards')
+    ? ['Học một thẻ', 'Học']
+    : can('writing')
+      ? ['Viết một chữ', 'Viết chữ']
+      : can('listening')
+        ? ['Luyện nghe một câu', 'Luyện nghe']
+        : [];
+  if (!first) return days > 0 ? `Chuỗi ngày học: ${days} ngày.` : null;
   if (days === 0) {
-    return `${canFlashcards ? 'Học một thẻ' : 'Viết một chữ'} hôm nay để bắt đầu chuỗi ngày học mới.`;
+    return `${first} hôm nay để bắt đầu chuỗi ngày học mới.`;
   }
   if (stats.studied_today) return `Bạn đã học ${days} ngày liền.`;
-  return `Bạn đã học ${days} ngày liền. ${canFlashcards ? 'Học' : 'Viết chữ'} hôm nay để giữ chuỗi nhé.`;
+  return `Bạn đã học ${days} ngày liền. ${short} hôm nay để giữ chuỗi nhé.`;
 }
 
 export default function TodayPage() {
@@ -50,7 +59,7 @@ export default function TodayPage() {
     );
   }
 
-  const sentence = stats.data && streakSentence(stats.data, canFlashcards, can('writing'));
+  const sentence = stats.data && streakSentence(stats.data, can);
 
   return (
     <div className="flex flex-col gap-8">
@@ -68,6 +77,7 @@ export default function TodayPage() {
 
       {/* Người còn quyền luyện đề đã có lối vào lượt dở ở trang Luyện đề. */}
       {!can('exams') && <ResumeCards />}
+      {can('listening') && <ListeningCard />}
       {canFlashcards && today.data ? <TodayStudy today={today.data} /> : <FeatureLinks />}
     </div>
   );

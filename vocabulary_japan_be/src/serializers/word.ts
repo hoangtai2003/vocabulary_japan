@@ -1,5 +1,6 @@
 import { DEFAULT_SRS_STATE, type SrsState } from '../domain/srs.ts';
 import { DEFAULT_WORD_STATE, type Word, type WordType, type WordWithState } from '../domain/types.ts';
+import { audioUrl } from '../utils/audioUrl.ts';
 import type { Topic, UserWord, Word as WordModel } from '../generated/prisma/client.ts';
 
 /** Model Prisma → Word của hợp đồng (snake_case). Không trả search_text, created_at, updated_at. */
@@ -17,6 +18,7 @@ export function toWordJson(word: WordModel): Word {
     example_kana: word.exampleKana,
     example_romaji: word.exampleRomaji,
     example_vi: word.exampleVi,
+    audio_url: audioUrl(word),
   };
 }
 

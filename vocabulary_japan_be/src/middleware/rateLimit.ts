@@ -23,6 +23,8 @@ export function createRateLimiters() {
   return {
     /** /auth/login và /auth/register: 10 lần mỗi 15 phút. */
     auth: rateLimit({ ...common, limit: 10 }),
+    /** File âm thanh: 1500 lần mỗi 15 phút, vì mỗi lần bấm loa một từ mới là một request. */
+    audio: rateLimit({ ...common, limit: 1500 }),
     /** Mọi API khác: 300 lần mỗi 15 phút. */
     api: rateLimit({ ...common, limit: 300 }),
   };

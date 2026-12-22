@@ -1,4 +1,5 @@
 import type { AdminUsersQuery } from '@/types/adminUsers';
+import type { AdminAudioQuery } from '@/types/audio';
 import type { AdminWordsQuery, WordsQuery } from '@/types/api';
 import type { ExamStatus } from '@/types/exam';
 import type { JlptLevel } from '@/types/word';
@@ -29,6 +30,12 @@ export const queryKeys = {
     session: ['kanji', 'session'] as const,
     dueCount: ['kanji', 'due-count'] as const,
   },
+  listening: {
+    today: ['listening', 'today'] as const,
+  },
+  audio: {
+    credit: ['audio', 'credit'] as const,
+  },
   stats: {
     all: ['stats'] as const,
     overview: ['stats', 'overview'] as const,
@@ -54,6 +61,10 @@ export const queryKeys = {
     words: {
       all: ['admin', 'words'] as const,
       list: (params: AdminWordsQuery) => ['admin', 'words', 'list', params] as const,
+    },
+    audio: {
+      all: ['admin', 'audio'] as const,
+      list: (params: AdminAudioQuery) => ['admin', 'audio', 'list', params] as const,
     },
     exams: {
       all: ['admin', 'exams'] as const,

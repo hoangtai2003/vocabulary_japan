@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { isApiError } from '@/api/client';
+import { SpeakButton } from '@/components/audio/SpeakButton';
 import { Button } from '@/components/ui/Button';
 import { useAddWordToReviews } from '@/hooks/queries/useExams';
 import { useFeatures } from '@/hooks/useFeatures';
@@ -15,7 +16,7 @@ export interface ExplanationViewProps {
   starOrder: number[];
   starPosition: number | null;
   /** Lời giải của người học (từ vựng có in_reviews) hoặc của quản trị viên (xem trước). */
-  explanation: Omit<Explanation, 'vocab'> & { vocab: (VocabItem & Partial<Pick<LearnerVocabItem, 'in_reviews'>>)[] };
+  explanation: Omit<Explanation, 'vocab'> & { vocab: (VocabItem & Partial<Pick<LearnerVocabItem, 'in_reviews' | 'audio_url'>>)[] };
   learnerNote: string;
   /** Xem trước của quản trị viên: nút "Thêm vào ôn tập" chỉ hiển thị, không gọi API. */
   preview?: boolean;
@@ -155,6 +156,8 @@ export function ExplanationView({
                   {v.reading}
                 </span>
               )}
+              {/* Chỉ từ có trong kho mới có âm thanh (BR-241). */}
+              {v.word_id && v.audio_url !== undefined && <SpeakButton url={v.audio_url} word={v.word} className="-my-2" />}
               <span className="min-w-0 flex-1">{v.meaning}</span>
               {v.word_id && canAddToReviews && <VocabButton wordId={v.word_id} inReviews={v.in_reviews ?? false} preview={preview} />}
             </li>

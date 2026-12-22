@@ -171,11 +171,13 @@ export interface QuizResult {
 export interface StatsOverview {
   streak_days: number;
   longest_streak: number;
-  /** Hôm nay đã chấm thẻ hoặc viết chữ (thứ tính vào chuỗi ngày học). */
+  /** Hôm nay đã chấm thẻ, viết chữ hoặc luyện nghe (thứ tính vào chuỗi ngày học). */
   studied_today: boolean;
   total_learned: number;
   mastered: number;
   due_today: number;
+  /** Số từ đã luyện nghe ít nhất một lần */
+  listened: number;
   today: {
     new_learned: number;
     reviewed: number;

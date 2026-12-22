@@ -28,6 +28,8 @@ export async function updateSettings(userId: string, input: z.infer<typeof setti
       theme: input.theme,
       newKanjiPerDay: input.new_kanji_per_day,
       kanjiPrompt: input.kanji_prompt,
+      autoPlayAudio: input.auto_play_audio,
+      listeningNewPerDay: input.listening_new_per_day,
     },
     include: { group: true },
   });

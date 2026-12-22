@@ -117,6 +117,20 @@ Cột "GĐ" là giai đoạn tạo file (prompt backend, mục 10). ✅ = đã c
 | `src/modules/kanji/` | `/kanji/session`, `/kanji/due-count`, `/kanji/:character/review` |
 | `src/serializers/kanji.ts` | `KanjiCard` của hợp đồng |
 
+## Âm thanh và luyện nghe (API_CONTRACT.md phụ lục M)
+
+| File | Vai trò |
+|---|---|
+| `src/domain/reading.ts` | Chữ đưa cho engine đọc (`speechText`), chuẩn hóa cách đọc khi chấm nghe chép (`normalizeReading`). Chỉ có ở backend |
+| `src/domain/listening.ts` | Dạng câu theo số lần gặp, mức chấm của một câu nghe. Chỉ có ở backend |
+| `src/utils/audioUrl.ts` | `audio_url` của một từ, điều kiện "đã có âm thanh" |
+| `src/modules/audio/voicevox.ts` | Gọi VOICEVOX, đổi WAV sang MP3 bằng ffmpeg |
+| `src/modules/audio/storage.ts` | Ghi, đọc, xóa file ở `UPLOAD_DIR/audio` |
+| `src/modules/audio/queue.ts` | Hàng đợi tạo âm thanh trong database, chạy nền cùng API, thử lại khi lỗi |
+| `src/modules/audio/{routes,service,schemas}.ts` | `/audio/words/:file`, `/audio/credit`, `/admin/audio`, `/admin/words/:id/audio` |
+| `src/modules/listening/` | `/listening/today`, `/listening/hint/:wordId`, `/listening/answers` |
+| `prisma/migrations/20261222150000_audio_listening/` | Cột âm thanh của `words`, bảng `audio_jobs`, `listening_cards`, `listening_logs`; thêm quyền `listening` cho nhóm hệ thống |
+
 ## Phân quyền và quản lý người dùng (API_CONTRACT.md phụ lục L)
 
 | File | Vai trò |

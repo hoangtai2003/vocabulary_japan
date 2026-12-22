@@ -21,6 +21,7 @@ function useInvalidateWordData() {
       queryClient.invalidateQueries({ queryKey: queryKeys.admin.words.all }),
       queryClient.invalidateQueries({ queryKey: queryKeys.words.all }),
       queryClient.invalidateQueries({ queryKey: queryKeys.reviews.all }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.admin.audio.all }),
     ]);
 }
 

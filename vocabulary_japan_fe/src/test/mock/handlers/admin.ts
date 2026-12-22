@@ -102,7 +102,7 @@ export const adminHandlers = [
       const body = await readJson(request);
       const word = updateDb((db) => {
         requireAdmin(db);
-        const created: Word = { id: nextWordId(db), ...parseWordInput(db, body) };
+        const created: Word = { id: nextWordId(db), audio_url: null, ...parseWordInput(db, body) };
         db.words.push(created);
         return created;
       });
@@ -118,7 +118,7 @@ export const adminHandlers = [
         requireAdmin(db);
         const index = db.words.findIndex((w) => w.id === params.id);
         if (index < 0) throw errors.notFound('Không tìm thấy từ này');
-        const updated: Word = { id: String(params.id), ...parseWordInput(db, body, String(params.id)) };
+        const updated: Word = { id: String(params.id), audio_url: null, ...parseWordInput(db, body, String(params.id)) };
         db.words[index] = updated;
         return updated;
       });

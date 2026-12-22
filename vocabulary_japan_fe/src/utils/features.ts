@@ -6,6 +6,7 @@ export const FEATURE_LABELS: Record<Feature, string> = {
   quiz: 'Quiz',
   exams: 'Luyện đề',
   writing: 'Viết chữ',
+  listening: 'Luyện nghe',
   dictionary: 'Tra từ vựng',
 };
 
@@ -20,9 +21,9 @@ export const featureNames = (features: Feature[]): string => {
 /** Cảnh báo khi nhóm thiếu quyền (BR-215); vẫn lưu được. */
 export function groupWarnings(features: Feature[]): string[] {
   const warnings: string[] = [];
-  if (!features.includes('flashcards') && !features.includes('writing')) {
+  if (!(['flashcards', 'writing', 'listening'] as const).some((f) => features.includes(f))) {
     warnings.push(
-      'Thành viên sẽ không giữ được chuỗi ngày học, vì chỉ chấm flashcard và viết chữ mới tính vào chuỗi.',
+      'Thành viên sẽ không giữ được chuỗi ngày học, vì chỉ chấm flashcard, viết chữ và luyện nghe mới tính vào chuỗi.',
     );
   }
   if (features.length === 0) warnings.push('Thành viên chỉ còn trang Hôm nay, Tiến độ và Hồ sơ.');

@@ -44,6 +44,8 @@ export interface Word {
   example_kana: string;
   example_romaji: string;
   example_vi: string;
+  /** Đường dẫn âm thanh (/api/audio/…), null khi chưa có */
+  audio_url: string | null;
 }
 
 /** Dữ liệu riêng của người dùng với từ đó. */
@@ -66,8 +68,8 @@ export interface UserWordState {
 /** API trả về từ đã gộp hai phần trên. */
 export type WordWithState = Word & UserWordState;
 
-/** Dữ liệu tạo/sửa từ ở trang Quản trị: Word không có id. */
-export type WordInput = Omit<Word, 'id'>;
+/** Dữ liệu tạo/sửa từ ở trang Quản trị: Word không có id và âm thanh (server tự tạo). */
+export type WordInput = Omit<Word, 'id' | 'audio_url'>;
 
 export const WORD_TYPES = [
   'noun',

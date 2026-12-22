@@ -9,11 +9,14 @@ export interface SeedTopic {
   name_vi: string;
 }
 
+/** Từ trong file gốc không có âm thanh; âm thanh do hàng đợi tạo sau. */
+export type SeedWord = Omit<Word, 'audio_url'>;
+
 const readJson = <T>(file: string): T =>
   JSON.parse(readFileSync(new URL(`./seed-data/${file}`, import.meta.url), 'utf8')) as T;
 
 export const loadTopics = () => readJson<SeedTopic[]>('topics.json');
-export const loadWords = () => readJson<Word[]>('words.json');
+export const loadWords = () => readJson<SeedWord[]>('words.json');
 
 /**
  * Thêm chủ đề và từ còn thiếu (skipDuplicates): chạy lại nhiều lần không tạo trùng và không ghi

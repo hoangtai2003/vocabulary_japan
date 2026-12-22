@@ -3,6 +3,7 @@ import {
   ChartColumn,
   Ellipsis,
   FilePenLine,
+  Headphones,
   Library,
   ListChecks,
   PenTool,
@@ -41,6 +42,12 @@ export const NAV_WRITING: NavItem = {
   badge: 'writing',
   feature: 'writing',
 };
+export const NAV_LISTENING: NavItem = {
+  to: '/luyen-nghe',
+  label: 'Luyện nghe',
+  icon: Headphones,
+  feature: 'listening',
+};
 export const NAV_QUIZ: NavItem = { to: '/quiz', label: 'Quiz', icon: ListChecks, feature: 'quiz' };
 export const NAV_EXAMS: NavItem = { to: '/de-thi', label: 'Luyện đề', icon: FilePenLine, feature: 'exams' };
 export const NAV_WORDS: NavItem = { to: '/tu-vung', label: 'Từ vựng', icon: Library, feature: 'dictionary' };
@@ -60,6 +67,7 @@ export const SIDEBAR_ITEMS = [
   NAV_LEARN,
   NAV_REVIEW,
   NAV_WRITING,
+  NAV_LISTENING,
   NAV_QUIZ,
   NAV_EXAMS,
   NAV_WORDS,
@@ -71,10 +79,10 @@ export const SIDEBAR_ITEMS = [
 /** Thanh dưới điện thoại: 5 mục. */
 export const BOTTOM_ITEMS = [NAV_TODAY, NAV_LEARN, NAV_REVIEW, NAV_WRITING, NAV_MORE];
 
-/** Trang "Thêm" trên điện thoại. Luyện đề nằm ở đây (SRS 2.0, mục 7.2, điểm cần chốt số 1). */
-export const MORE_ITEMS = [NAV_QUIZ, NAV_EXAMS, NAV_WORDS, NAV_PROGRESS, NAV_PROFILE, NAV_ADMIN];
+/** Trang "Thêm" trên điện thoại. Luyện đề nằm ở đây (SRS 2.0, mục 7.2, điểm cần chốt số 1), Luyện nghe cũng vậy (BR-254). */
+export const MORE_ITEMS = [NAV_LISTENING, NAV_QUIZ, NAV_EXAMS, NAV_WORDS, NAV_PROGRESS, NAV_PROFILE, NAV_ADMIN];
 
-/** Tính năng học ngoài flashcard, cho trang Hôm nay của người không có flashcard. */
+/** Tính năng học ngoài flashcard, cho trang Hôm nay của người không có flashcard. Luyện nghe đã có thẻ riêng. */
 export const OTHER_STUDY_ITEMS = [NAV_WRITING, NAV_QUIZ, NAV_EXAMS, NAV_WORDS];
 
 /** Bỏ các mục người dùng không có quyền, giữ nguyên thứ tự còn lại (FR-084). */

@@ -26,6 +26,8 @@ export function useGradeWord() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.reviews.due });
       void queryClient.invalidateQueries({ queryKey: queryKeys.words.today });
       void queryClient.invalidateQueries({ queryKey: queryKeys.stats.all });
+      // Từ vừa học ở thẻ có thể thành từ nghe mới.
+      void queryClient.invalidateQueries({ queryKey: queryKeys.listening.today });
     },
   });
 }

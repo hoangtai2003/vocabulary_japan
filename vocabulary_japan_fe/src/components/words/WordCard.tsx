@@ -1,3 +1,4 @@
+import { SpeakButton } from '@/components/audio/SpeakButton';
 import type { WordWithState } from '@/types/word';
 import { cn } from '@/utils/cn';
 import { primaryMeaning } from '@/utils/quiz';
@@ -10,7 +11,7 @@ interface WordCardProps {
   onOpen: () => void;
 }
 
-/** Một dòng từ: chữ Nhật, nghĩa chính, cấp độ, trạng thái, nút yêu thích. Bấm để mở chi tiết. */
+/** Một dòng từ: chữ Nhật, nghĩa chính, cấp độ, trạng thái, nút nghe, nút yêu thích. Bấm để mở chi tiết. */
 export function WordCard({ word, selected, onOpen }: WordCardProps) {
   return (
     <li className="relative flex items-center border-b border-rule">
@@ -36,6 +37,7 @@ export function WordCard({ word, selected, onOpen }: WordCardProps) {
           </span>
         </span>
       </button>
+      <SpeakButton url={word.audio_url} word={word.kanji ?? word.kana} className="-mr-3" />
       <FavoriteButton word={word} />
     </li>
   );
