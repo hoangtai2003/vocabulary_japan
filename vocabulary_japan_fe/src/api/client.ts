@@ -1,4 +1,5 @@
 import type { ApiErrorBody, ClientErrorCode, ErrorCode } from '@/types/api';
+import { CLIENT_VERSION } from './clientVersion';
 import { API_PREFIX, API_URL } from './env';
 
 export const REQUEST_TIMEOUT_MS = 15_000;
@@ -63,6 +64,15 @@ export function setFeatureDisabledHandler(handler: () => void): () => void {
   return () => {
     featureDisabledHandler = previous;
   };
+}
+
+// ---------- Xử lý CLIENT_OUTDATED ----------
+
+let clientOutdatedHandler: () => void = () => {};
+
+/** Server từ chối vì bản giao diện quá cũ: main.tsx gắn hàm tải bản mới (phụ lục N). */
+export function setClientOutdatedHandler(handler: () => void): void {
+  clientOutdatedHandler = handler;
 }
 
 // ---------- Request ----------
@@ -132,6 +142,7 @@ async function send(path: string, options: RequestOptions = {}): Promise<Respons
       credentials: 'include',
       headers: {
         Accept: 'application/json',
+        'X-Client-Version': String(CLIENT_VERSION),
         ...(file ? { 'Content-Type': file.type } : {}),
         ...(body !== undefined && !file ? { 'Content-Type': 'application/json' } : {}),
       },
@@ -158,6 +169,7 @@ async function send(path: string, options: RequestOptions = {}): Promise<Respons
       unauthorizedHandler();
     }
     if (error.code === 'FEATURE_DISABLED') featureDisabledHandler();
+    if (error.code === 'CLIENT_OUTDATED') clientOutdatedHandler();
     throw error;
   }
   return response;

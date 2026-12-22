@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { env } from './config/env.ts';
 import { logger } from './logger.ts';
+import { requireClientVersion } from './middleware/clientVersion.ts';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.ts';
 import { originCheck } from './middleware/originCheck.ts';
 import { createRateLimiters } from './middleware/rateLimit.ts';
@@ -43,6 +44,7 @@ export function createApp(): Express {
 
   const limiters = createRateLimiters();
   const apiRouter = express.Router();
+  apiRouter.use(requireClientVersion());
   apiRouter.use(createAudioRouter(limiters.audio));
   apiRouter.use(limiters.api);
   apiRouter.use(originCheck);

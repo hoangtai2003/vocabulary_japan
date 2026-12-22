@@ -19,7 +19,7 @@ export function Sidebar({ className }: { className?: string }) {
   return (
     <aside
       className={cn(
-        'sticky top-0 h-dvh w-60 shrink-0 flex-col border-r-4 border-double border-rule bg-paper px-4 py-6',
+        'sticky top-[var(--strip)] h-[calc(100dvh-var(--strip))] w-60 shrink-0 flex-col border-r-4 border-double border-rule bg-paper px-4 py-6',
         className,
       )}
     >

@@ -19,6 +19,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { FullPageLoader } from '@/components/ui/FullPageLoader';
 import { Modal } from '@/components/ui/Modal';
 import { useAttemptState, useInvalidateExamData } from '@/hooks/queries/useExams';
+import { useBusySession } from '@/hooks/useBusySession';
 import { useCountdown } from '@/hooks/useCountdown';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useExamRunner, type RunnerItem } from '@/hooks/useExamRunner';
@@ -118,8 +119,10 @@ function Runner({ attempt, receivedAt, refetch }: { attempt: AttemptState; recei
     toast.info('Còn 5 phút cho phần này.');
   }, [remaining, section]);
 
-  // Còn thay đổi chưa lưu thì hỏi trước khi rời trang (NFR-EX-02).
-  const blocker = useLeaveGuard(runner.status !== 'saved');
+  // Còn thay đổi chưa lưu thì hỏi trước khi rời trang (NFR-EX-02). Tải lại vì bản giao diện quá cũ thì
+  // không hỏi: câu chưa gửi nằm trong hàng đợi trên máy, mở lại là gửi tiếp.
+  const blocker = useLeaveGuard(runner.status !== 'saved', { keepsDraft: true });
+  useBusySession(true);
 
   const finished = (status: 'submitted' | 'in_progress') => {
     void invalidateExams();
@@ -231,7 +234,7 @@ function Runner({ attempt, receivedAt, refetch }: { attempt: AttemptState; recei
   const subtitle = attempt.exam ? attempt.exam.title : attempt.scope_label;
 
   return (
-    <div className="flex h-dvh flex-col bg-paper">
+    <div className="flex h-[calc(100dvh-var(--strip))] flex-col bg-paper">
       <RunTopBar
         title={title}
         subtitle={subtitle}

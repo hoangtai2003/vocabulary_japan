@@ -23,6 +23,10 @@ function resolve(preference: ThemePreference): 'light' | 'dark' {
 
 function apply(resolved: 'light' | 'dark') {
   document.documentElement.classList.toggle('dark', resolved === 'dark');
+  // Thanh trạng thái của điện thoại cùng màu nền với app (--paper). Trùng với script trong index.html.
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', resolved === 'dark' ? '#16140F' : '#F6F1E7');
 }
 
 interface ThemeState {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { buttonClasses } from '@/components/ui/buttonStyles';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { useBusySession } from '@/hooks/useBusySession';
 import type { KanjiCard } from '@/types/kanji';
 import type { KanjiPromptSetting } from '@/types/user';
 import { shouldRequeue } from '@/utils/srs';
@@ -30,6 +31,7 @@ export function WritingSession({ cards, promptSetting }: { cards: KanjiCard[]; p
   );
   const [turn, setTurn] = useState(0);
   const current = queue[0];
+  useBusySession(current !== undefined);
 
   if (!current) {
     return (

@@ -19,6 +19,12 @@
   --moss-ink: #446b40;
   --moss-wash: #dce7d6;
   color-scheme: light;
+  /* Chiều cao dải báo ngoại tuyến (OfflineBanner), 0 khi có mạng. */
+  --strip: 0px;
+}
+
+[data-offline] {
+  --strip: 2.25rem;
 }
 
 .dark {
@@ -53,10 +59,10 @@
   --color-moss-ink: var(--moss-ink);
   --color-moss-wash: var(--moss-wash);
 
-  --font-sans: 'Be Vietnam Pro', 'Noto Sans JP', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Fraunces', 'Be Vietnam Pro', ui-serif, Georgia, serif;
-  --font-jp: 'Noto Sans JP', 'Be Vietnam Pro', ui-sans-serif, sans-serif;
-  --font-brush: 'Noto Serif JP', 'Noto Sans JP', ui-serif, serif;
+  --font-sans: 'Be Vietnam Pro', 'Noto Sans JP Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces Variable', 'Be Vietnam Pro', ui-serif, Georgia, serif;
+  --font-jp: 'Noto Sans JP Variable', 'Be Vietnam Pro', ui-sans-serif, sans-serif;
+  --font-brush: 'Noto Serif JP Variable', 'Noto Sans JP Variable', ui-serif, serif;
 
   --radius-control: 6px;
   --radius-card: 10px;
@@ -119,6 +125,7 @@
   }
 
   body {
+    padding-top: var(--strip);
     background-color: var(--paper);
     color: var(--ink);
     font-family: var(--font-sans);

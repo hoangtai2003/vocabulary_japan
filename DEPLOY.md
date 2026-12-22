@@ -185,6 +185,17 @@ Script dừng ngay nếu một bước lỗi:
 2. `docker compose up -d --build --wait`: build image mới, chạy migration, thay container. Container cũ vẫn chạy trong lúc build, nên trang chỉ gián đoạn vài giây khi đổi container.
 3. Xóa image cũ không còn dùng.
 
+### App đã cài trên điện thoại
+
+- Sau khi deploy, app đã cài báo "Có bản mới" khi mở hoặc khi quay lại từ nền. Không bấm Tải lại thì đóng hẳn rồi mở lại app cũng chạy bản mới.
+- App gắn với tên miền. Đổi tên miền (hoặc đổi IP khi dùng `sslip.io`) thì mọi người phải cài lại và đăng nhập lại. Vì vậy hãy chuyển sang tên miền riêng **trước khi** mời người khác cài.
+- Kiểm tra sau lần deploy đầu có tính năng này:
+
+```bash
+curl -sI https://ten-mien-cua-ban.vn/sw.js | grep -i cache-control                   # no-cache
+curl -sI https://ten-mien-cua-ban.vn/manifest.webmanifest | grep -i content-type     # application/manifest+json
+```
+
 ## Server đã có proxy
 
 Khi server đã có một Caddy (hoặc Nginx) của dự án khác giữ cổng 80/443, jpvocab không mở cổng nữa. Proxy có sẵn nhận cả hai tên miền, lo HTTPS, và chuyển tên miền của jpvocab sang container `web` của jpvocab qua một mạng Docker dùng chung tên `web-proxy`:

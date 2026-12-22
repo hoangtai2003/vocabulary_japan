@@ -42,6 +42,12 @@ Frontend phải chạy đúng cổng 5173, trùng `CORS_ORIGIN` của backend, n
 | `npm run typecheck` | kiểm tra kiểu TypeScript |
 | `npm test` | toàn bộ test (Vitest + MSW node: API giả lập trong `src/test/mock/`, chỉ dùng cho test) |
 
+## App cài trên điện thoại (PWA)
+
+Service worker chỉ có ở bản build. Thử trên máy: `npm run build` rồi phục vụ `dist/` ở `localhost` (hoặc HTTPS) với `/api` trỏ vào backend; `npm run dev` không có service worker.
+
+Đổi API không tương thích ngược thì tăng `CLIENT_VERSION` (`src/api/clientVersion.ts`) cùng `MIN_CLIENT_VERSION` của backend, xem `API_CONTRACT.md` phụ lục N.
+
 ## Build production
 
 ```bash
@@ -54,6 +60,7 @@ Thư mục đầu ra: **`dist/`** (`index.html`, `assets/` với tên file có h
 `VITE_API_URL` để trống: frontend gọi `/api` trên chính domain của nó. Máy chủ web phục vụ `dist/` cần:
 - chuyển `/api/` vào backend;
 - SPA fallback: đường dẫn không phải file thì trả `/index.html`, để tải lại trang ở `/tu-vung`, `/quan-tri`… vẫn mở được app;
-- không cache `index.html`; `assets/` cache lâu được.
+- không cache `index.html` và `sw.js`; `assets/` cache lâu được;
+- trả `manifest.webmanifest` với kiểu `application/manifest+json`.
 
-Ở production, `Dockerfile` trong thư mục này build `dist/` rồi đóng gói vào image Caddy; Caddy lo cả ba việc (`../deploy/Caddyfile`). Hướng dẫn đầy đủ: [`../DEPLOY.md`](../DEPLOY.md).
+Ở production, `Dockerfile` trong thư mục này build `dist/` rồi đóng gói vào image Caddy; Caddy lo các việc này (`../deploy/Caddyfile`). Hướng dẫn đầy đủ: [`../DEPLOY.md`](../DEPLOY.md).

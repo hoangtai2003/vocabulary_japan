@@ -19,6 +19,7 @@ import { Modal } from '@/components/ui/Modal';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useAdminExam, useDuplicateExam, useMondaiTypes, useSetExamStatus, useSetExamTree } from '@/hooks/queries/useExamAdmin';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useBusySession } from '@/hooks/useBusySession';
 import { useLeaveGuard } from '@/hooks/useLeaveGuard';
 import { useEditorSaveSummary } from '@/stores/editorStatusStore';
 import { toast } from '@/stores/toastStore';
@@ -88,6 +89,7 @@ export default function AdminExamEditorPage() {
 
   // Thay đổi chưa lưu thì hỏi trước khi rời trang (FR-CMS-12).
   const blocker = useLeaveGuard(saveSummary !== 'saved');
+  useBusySession(saveSummary !== 'saved');
 
   const exam = examQuery.data;
   const typeList = useMemo(() => types.data ?? [], [types.data]);

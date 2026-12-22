@@ -151,7 +151,8 @@ export function useExamRunner(attempt: AttemptState, onSectionClosed: () => unkn
         } catch (error) {
           const code = isApiError(error) ? error.code : null;
           const status = isApiError(error) ? error.status : 0;
-          if (status === 0 || status === 429 || status >= 500) {
+          // CLIENT_OUTDATED: giữ câu trả lời trong hàng đợi, bản mới sẽ gửi tiếp.
+          if (status === 0 || status === 429 || status >= 500 || code === 'CLIENT_OUTDATED') {
             setStatus('unsaved');
             retryTimer.current = setTimeout(() => void flush(), RETRY_MS);
             return false;

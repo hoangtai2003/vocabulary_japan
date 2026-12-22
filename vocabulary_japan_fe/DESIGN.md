@@ -40,7 +40,7 @@ Hai điểm sửa sau khi kiểm tra tương phản:
 
 - Thang cỡ chữ: 12 · 14 · 16 · 18 · 22 · 28 · 36.
 - Chữ số trong bộ đếm dùng `tabular-nums`, để con số không nhảy khi thay đổi.
-- Tất cả tải từ Google Fonts với `display=swap`.
+- Font nằm trong bản build (gói `@fontsource`), không tải từ Google Fonts. Chữ Latin và tiếng Việt được lưu sẵn để mở app khi mất mạng; chữ Nhật chỉ lưu những nhóm chữ đã xem.
 
 ## 3. Hình khối và chuyển động
 
