@@ -38,6 +38,15 @@ enum Theme {
   system
 }
 
+/**
+ * Kiểu đề khi luyện viết chữ Hán (BR-197).
+ */
+enum KanjiPrompt {
+  random
+  han_viet
+  meaning
+}
+
 model User {
   id             String          @id @default(uuid())
   email          String          @unique // lưu dạng chữ thường
@@ -47,6 +56,8 @@ model User {
   dailyGoal      Int             @default(10) @map("daily_goal") // 5 | 10 | 20, kiểm tra bằng zod
   level          JlptLevel       @default(N5)
   theme          Theme           @default(system)
+  newKanjiPerDay Int             @default(5) @map("new_kanji_per_day") // 3 | 5 | 10, kiểm tra bằng zod
+  kanjiPrompt    KanjiPrompt     @default(random) @map("kanji_prompt")
   createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
   sessions       Session[]
   userWords      UserWord[]
@@ -56,6 +67,9 @@ model User {
   attempts       Attempt[]
   wrongQuestions WrongQuestion[]
   questionEdits  QuestionEdit[]
+  userKanji      UserKanji[]
+  kanjiLogs      KanjiReviewLog[]
+  dailyNewKanji  DailyNewKanji[]
 
   @@map("users")
 }
@@ -100,6 +114,7 @@ model Word {
   topic         Topic       @relation(fields: [topicId], references: [id])
   userWords     UserWord[]
   reviewLogs    ReviewLog[]
+  kanjiExamples Kanji[]
 
   @@unique([kana, kanji, level])
   @@index([level, topicId])
@@ -458,4 +473,86 @@ model WrongQuestion {
   @@id([userId, questionId])
   @@index([questionId])
   @@map("wrong_questions")
+}
+
+// ---------- Luyện viết chữ Hán ----------
+// Lịch ôn viết tách hẳn khỏi lịch ôn từ vựng (BR-203).
+
+/**
+ * Một chữ Hán; khóa là chính ký tự đó (BR-194).
+ */
+model Kanji {
+  character      String           @id
+  hanViet        String           @map("han_viet")
+  meaningVi      String           @map("meaning_vi")
+  exampleWord    String           @map("example_word")
+  exampleReading String           @map("example_reading")
+  exampleMeaning String           @map("example_meaning")
+  level          JlptLevel
+  position       Int // thứ tự học trong cấp độ (cột order của danh sách)
+  onyomi         String           @default("")
+  kunyomi        String           @default("")
+  strokes        Json // nét theo thứ tự viết, mỗi nét là dãy [x, y] trong khung 109 × 109 (KanjiVG)
+  wordId         String?          @map("word_id") // từ ví dụ trong kho từ vựng, nếu có
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  word           Word?            @relation(fields: [wordId], references: [id], onDelete: SetNull)
+  userKanji      UserKanji[]
+  logs           KanjiReviewLog[]
+
+  @@index([level, position])
+  @@index([wordId])
+  @@map("kanji")
+}
+
+model UserKanji {
+  userId         String     @map("user_id")
+  character      String
+  status         WordStatus @default(new)
+  ease           Float      @default(2.5)
+  intervalDays   Int        @default(0) @map("interval_days")
+  repetitions    Int        @default(0)
+  dueAt          DateTime?  @map("due_at") @db.Timestamptz(3)
+  lastReviewedAt DateTime?  @map("last_reviewed_at") @db.Timestamptz(3)
+  firstLearnedAt DateTime?  @map("first_learned_at") @db.Timestamptz(3)
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kanji          Kanji      @relation(fields: [character], references: [character], onDelete: Cascade)
+
+  @@id([userId, character])
+  @@index([userId, dueAt])
+  // Xóa một chữ thì xóa cascade theo character.
+  @@index([character])
+  @@map("user_kanji")
+}
+
+model KanjiReviewLog {
+  id           String   @id @default(uuid())
+  userId       String   @map("user_id")
+  character    String
+  quality      Int
+  isNew        Boolean  @map("is_new")
+  hintUsed     Boolean  @map("hint_used")
+  wrongStrokes Int[]    @map("wrong_strokes") // số nét (theo chữ mẫu) sai thứ tự, ngược chiều hoặc thiếu
+  reviewedAt   DateTime @default(now()) @map("reviewed_at") @db.Timestamptz(3)
+  localDate    String   @map("local_date")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kanji        Kanji    @relation(fields: [character], references: [character], onDelete: Cascade)
+
+  @@index([userId, localDate])
+  @@index([character])
+  @@map("kanji_review_logs")
+}
+
+/**
+ * Danh sách chữ mới đã chốt cho một ngày, cùng cách làm với daily_new_words.
+ */
+model DailyNewKanji {
+  userId     String    @map("user_id")
+  localDate  String    @map("local_date")
+  characters String[]
+  perDay     Int       @map("per_day")
+  level      JlptLevel
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, localDate])
+  @@map("daily_new_kanji")
 }

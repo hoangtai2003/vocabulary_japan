@@ -16,6 +16,7 @@ import { quizRouter } from './modules/quiz/routes.ts';
 import { reviewsRouter } from './modules/reviews/routes.ts';
 import { statsRouter } from './modules/stats/routes.ts';
 import { wordsRouter } from './modules/words/routes.ts';
+import { kanjiRouter } from './modules/kanji/routes.ts';
 import { healthRouter } from './modules/health/routes.ts';
 
 /**
@@ -46,6 +47,7 @@ export function createApp(): Express {
   apiRouter.use(createAuthRouter(limiters.auth));
   apiRouter.use(wordsRouter);
   apiRouter.use(reviewsRouter);
+  apiRouter.use(kanjiRouter);
   apiRouter.use(quizRouter);
   apiRouter.use(examsRouter);
   apiRouter.use(statsRouter);

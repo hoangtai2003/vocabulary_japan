@@ -43,7 +43,7 @@ export function BottomNav({ className }: { className?: string }) {
                     />
                     <span className="relative">
                       <item.icon aria-hidden="true" className="size-5" />
-                      {item.showDueBadge && <DueBadge className="absolute -right-3 -top-1.5" />}
+                      {item.badge && <DueBadge kind={item.badge} className="absolute -right-3 -top-1.5" />}
                     </span>
                     <span>{item.label}</span>
                   </>

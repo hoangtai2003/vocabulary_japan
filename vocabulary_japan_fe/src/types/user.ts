@@ -2,6 +2,10 @@ import type { JlptLevel } from './word';
 
 export type DailyGoal = 5 | 10 | 20;
 export type ThemePreference = 'light' | 'dark' | 'system';
+/** Số chữ Hán mới mỗi ngày */
+export type NewKanjiPerDay = 3 | 5 | 10;
+/** Kiểu đề khi luyện viết chữ */
+export type KanjiPromptSetting = 'random' | 'han_viet' | 'meaning';
 export type UserRole = 'user' | 'admin';
 
 export interface UserSettings {
@@ -10,6 +14,8 @@ export interface UserSettings {
   /** Cấp độ học từ mới */
   level: JlptLevel;
   theme: ThemePreference;
+  new_kanji_per_day: NewKanjiPerDay;
+  kanji_prompt: KanjiPromptSetting;
 }
 
 export interface User {
@@ -22,6 +28,8 @@ export interface User {
 }
 
 export const DAILY_GOALS = [5, 10, 20] as const satisfies readonly DailyGoal[];
+export const NEW_KANJI_PER_DAY = [3, 5, 10] as const satisfies readonly NewKanjiPerDay[];
+export const KANJI_PROMPTS = ['random', 'han_viet', 'meaning'] as const satisfies readonly KanjiPromptSetting[];
 export const THEME_PREFERENCES = [
   'light',
   'dark',
@@ -32,4 +40,6 @@ export const DEFAULT_SETTINGS: UserSettings = {
   daily_goal: 10,
   level: 'N5',
   theme: 'system',
+  new_kanji_per_day: 5,
+  kanji_prompt: 'random',
 };

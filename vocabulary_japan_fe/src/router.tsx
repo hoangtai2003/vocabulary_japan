@@ -45,6 +45,7 @@ export const routes: RouteObject[] = [
               { index: true, lazy: page(() => import('./pages/TodayPage')) },
               { path: 'hoc', lazy: page(() => import('./pages/LearnPage')) },
               { path: 'on-tap', lazy: page(() => import('./pages/ReviewPage')) },
+              { path: 'viet-chu', lazy: page(() => import('./pages/WritingPage')) },
               { path: 'quiz', lazy: page(() => import('./pages/QuizPage')) },
               // Luyện đề JLPT (SRS 2.0, mục 5.1)
               { path: 'de-thi', lazy: page(() => import('./pages/ExamListPage')) },

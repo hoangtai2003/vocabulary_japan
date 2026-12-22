@@ -15,7 +15,7 @@ Các chi tiết đã chốt khi làm frontend nằm ở **Phụ lục** cuối f
 - Một client duy nhất ở `src/api/client.ts`: fetch wrapper, tiền tố `/api`, `credentials: "include"`, header JSON, timeout 15 giây.
 - Response lỗi luôn có dạng `{ error: { code, message, fields? } }`. Client ném `ApiError` có `status`, `code`, `message`, `fields`.
 - Khi nhận 401 ở bất kỳ request nào trừ `/auth/login` và `/auth/me`: xóa cache người dùng và chuyển về `/dang-nhap?next=<trang hiện tại>`.
-- Các module: `authApi`, `wordsApi`, `reviewApi`, `quizApi`, `statsApi`, `meApi`, `adminApi`, và cho module luyện đề (SRS 2.0) `examsApi`, `examAdminApi`. Mỗi hàm có kiểu tham số và kiểu trả về.
+- Các module: `authApi`, `wordsApi`, `reviewApi`, `kanjiApi`, `quizApi`, `statsApi`, `meApi`, `adminApi`, và cho module luyện đề (SRS 2.0) `examsApi`, `examAdminApi`. Mỗi hàm có kiểu tham số và kiểu trả về.
 - Custom hook bọc TanStack Query ở `src/hooks/queries/`. Component không bao giờ gọi fetch hay module API trực tiếp.
 - Query keys tập trung ở `src/api/queryKeys.ts`. Sau khi chấm điểm một thẻ, invalidate `reviews.due`, `words.today` và `stats.*`. Thao tác yêu thích và ghi chú dùng optimistic update.
 
@@ -91,6 +91,16 @@ Không cần đăng nhập. Dùng để kiểm tra server khi deploy (thêm theo
 | ------ | ------------------ | --------------------- | ----------------------------------- |
 | GET    | `/reviews/due`     | `limit` (mặc định 50) | `{ items: WordWithState[], total }` |
 | POST   | `/reviews/:wordId` | `{ quality: 0–5 }`    | `{ word: WordWithState }`           |
+
+### Luyện viết chữ Hán
+
+Mọi endpoint cần đăng nhập. Kiểu dữ liệu và luật ở phụ lục K.
+
+| Method | Đường dẫn                  | Body / Query                                  | Trả về                                        |
+| ------ | -------------------------- | --------------------------------------------- | --------------------------------------------- |
+| GET    | `/kanji/session`           |                                               | `KanjiSession`                                |
+| GET    | `/kanji/due-count`         |                                               | `{ total }`                                   |
+| POST   | `/kanji/:character/review` | `{ strokes, hint_used?, revealed? }`            | `{ kanji: KanjiCard, grade: WritingGrade }`   |
 
 ### Quiz
 
@@ -288,6 +298,7 @@ Những điểm hợp đồng gốc chưa nói rõ. Mock (`src/test/mock/handler
   - `from` và `to` là bắt buộc, tính cả hai đầu, tối đa 366 ngày (theo prompt backend, mục 5.4). Sai định dạng, ngày không có thật hoặc `from` sau `to` thì trả 400.
   - Chỉ trả những ngày có `count > 0`. `count` là tổng số lượt chấm trong ngày.
 - `today.new_learned` đếm số từ khác nhau, không đếm số lượt.
+- Luyện viết chữ Hán (phụ lục K): mỗi lần chấm một chữ là một lượt. `streak_days`, `longest_streak`, `/stats/weekly` (lượt đầu của chữ vào `new_learned`, còn lại vào `reviewed`) và `/stats/calendar` tính cả lượt viết. `total_learned`, `mastered`, `due_today` và `today` chỉ tính từ vựng.
 
 ### G. Xuất dữ liệu ⏸ (tạm hoãn)
 
@@ -478,3 +489,43 @@ interface QuestionEdit { id: string; edited_at: string; editor: { display_name: 
 - `?mockError=1` trên URL trang làm mọi request trả 500, **trừ `/api/auth/*`**, để vẫn đăng nhập được khi kiểm tra giao diện lỗi.
 - Không có độ trễ giả lập khi chạy test.
 - Khóa localStorage: `jpvocab:mock-db` (toàn bộ dữ liệu) và `jpvocab:mock-session` (id người dùng đang đăng nhập).
+
+### K. Luyện viết chữ Hán
+
+`UserSettings` có thêm hai trường (đổi qua `PUT /me/settings`):
+
+- `new_kanji_per_day`: 3, 5 hoặc 10, mặc định 5. Sai → `fields.new_kanji_per_day = "Số chữ mới mỗi ngày là 3, 5 hoặc 10"`.
+- `kanji_prompt`: `random` (mặc định), `han_viet` hoặc `meaning`. Sai → `fields.kanji_prompt = "Kiểu đề không hợp lệ"`.
+
+```ts
+type Point = [number, number];      // khung toạ độ 109 × 109
+interface KanjiCard {
+  character: string; han_viet: string; meaning_vi: string;
+  example_word: string; example_reading: string; example_meaning: string;
+  level: JlptLevel; onyomi: string; kunyomi: string;
+  word_id: string | null;           // từ ví dụ trong kho từ vựng
+  strokes: Point[][];               // nét mẫu theo đúng thứ tự viết
+  status: WordStatus; due_at: string | null;
+}
+interface KanjiSession {
+  level: JlptLevel; per_day: number;
+  due: KanjiCard[];                 // tối đa 50, quá hạn lâu nhất trước
+  due_total: number;
+  new_items: KanjiCard[];           // chữ mới hôm nay chưa chấm, theo thứ tự học
+  next_due_at: string | null;
+}
+interface WritingGrade {
+  result: 'correct' | 'noted' | 'wrong';
+  missing: number[]; extra: number[]; reversed: number[]; misordered: number | null;
+  quality: 1 | 3 | 4;
+}
+```
+
+- **Lịch ôn viết** tách khỏi lịch ôn từ vựng, dùng cùng công thức SRS. Đến hạn: `status ≠ new` và `due_at ≤` hiện tại.
+- **Chữ mới**: chỉ lấy đúng cấp độ của người học, theo `order` trong cấp. Danh sách chốt cho cả ngày cùng `per_day` và `level`; đổi cài đặt giữa ngày áp dụng từ ngày mai. Ngày chưa có chữ nào để chốt thì chưa lưu danh sách, nên đổi cấp độ có tác dụng ngay.
+- `GET /kanji/due-count` chỉ đếm chữ đến hạn (huy hiệu menu), không chốt danh sách chữ mới.
+- **`POST …/review`**: server chấm lại `strokes` theo nét mẫu đã lưu (`src/domain/handwriting.ts`), không tin kết quả client. `strokes` tối đa 60 nét, mỗi nét tối đa 100 điểm. Không có nét nào đủ dài → 400, `fields.strokes = "Viết chữ vào ô trước"`. Chữ không tồn tại → 404.
+- **Mức nhớ** (`quality`): xem cách viết trước khi kiểm tra (`revealed`) hoặc chưa đúng → 1; đúng có dùng gợi ý (`hint_used`) → 3; đúng, kể cả sai thứ tự hoặc chiều nét → 4.
+- Xem cách viết rồi thoát, không kiểm tra, thì không ghi gì.
+- `missing`, `reversed`, `misordered` đánh số nét theo chữ mẫu (từ 1); `extra` là vị trí (từ 0) trong `strokes` đã gửi, sau khi bỏ các nét quá ngắn. `misordered` là nét đầu tiên bị lệch thứ tự.
+- **Nguồn nét chữ**: KanjiVG (kanjivg.tagaini.net), CC BY-SA 3.0; giao diện trang Viết chữ phải ghi nguồn.

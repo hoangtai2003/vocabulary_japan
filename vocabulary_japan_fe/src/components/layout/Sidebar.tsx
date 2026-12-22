@@ -56,7 +56,7 @@ export function Sidebar({ className }: { className?: string }) {
                     />
                     <item.icon aria-hidden="true" className="size-[18px] shrink-0" />
                     <span className="flex-1">{item.label}</span>
-                    {item.showDueBadge && <DueBadge />}
+                    {item.badge && <DueBadge kind={item.badge} />}
                   </>
                 )}
               </NavLink>

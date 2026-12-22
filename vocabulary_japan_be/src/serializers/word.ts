@@ -43,8 +43,10 @@ export function toTopicJson(topic: Topic) {
   return { id: topic.id, name_vi: topic.nameVi };
 }
 
-/** Trạng thái SRS (hình dạng của domain/srs.ts) từ bản ghi user_words; chưa có thì mặc định. */
-export function toSrsState(userWord: UserWord | null | undefined): SrsState {
+/** Trạng thái SRS (hình dạng của domain/srs.ts) từ user_words hoặc user_kanji; chưa có thì mặc định. */
+type SrsColumns = Pick<UserWord, 'status' | 'ease' | 'intervalDays' | 'repetitions' | 'dueAt' | 'lastReviewedAt'>;
+
+export function toSrsState(userWord: SrsColumns | null | undefined): SrsState {
   if (!userWord) return { ...DEFAULT_SRS_STATE };
   return {
     status: userWord.status,

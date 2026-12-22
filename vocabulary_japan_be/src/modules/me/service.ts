@@ -20,7 +20,13 @@ async function assertPassword(user: User, password: string, field: string) {
 export async function updateSettings(userId: string, input: z.infer<typeof settingsSchema>) {
   return prisma.user.update({
     where: { id: userId },
-    data: { dailyGoal: input.daily_goal, level: input.level, theme: input.theme },
+    data: {
+      dailyGoal: input.daily_goal,
+      level: input.level,
+      theme: input.theme,
+      newKanjiPerDay: input.new_kanji_per_day,
+      kanjiPrompt: input.kanji_prompt,
+    },
   });
 }
 

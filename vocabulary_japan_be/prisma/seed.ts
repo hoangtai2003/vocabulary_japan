@@ -4,6 +4,7 @@
  * - Chủ đề và từ vựng: lấy đúng file mock của frontend (prisma/seed-data/), giữ nguyên id
  *   (t01, w001...) để hai bên dùng chung một bộ. Chỉ thêm cái chưa có (skipDuplicates), không
  *   ghi đè, để không mất chỉnh sửa của admin trong DB.
+ * - Chữ Hán để luyện viết (seed-data/kanji.json, nét từ seed-data/kanjivg/): chỉ thêm chữ chưa có.
  * - Dạng mondai cấp N4 của module luyện đề (SRS 2.0, mục 2.2): chỉ thêm dạng còn thiếu.
  * - Khi NODE_ENV ≠ production: đề mẫu số 11 (nhập như quản trị viên nhập, rồi xuất bản) nếu chưa có.
  * - Khi NODE_ENV ≠ production: 2 tài khoản mẫu (mật khẩu 123456) và lịch sử học mẫu của
@@ -21,6 +22,7 @@ import { changeStatus } from '../src/modules/examAdmin/service.ts';
 import { importExam } from '../src/modules/examAdmin/importExport.ts';
 import { hashPassword } from '../src/utils/password.ts';
 import { loadSampleExam, seedMondaiTypes } from './exams.ts';
+import { seedKanji } from './kanji.ts';
 import { seedVocabulary } from './vocabulary.ts';
 
 const SAMPLE_PASSWORD = '123456';
@@ -217,6 +219,8 @@ async function seedSampleExam() {
 
 async function main() {
   const words = await seedTopicsAndWords();
+  const kanji = await seedKanji(prisma);
+  console.log(`Chữ Hán: thêm ${kanji.added}/${kanji.total}.`);
   console.log(`Dạng mondai: thêm ${await seedMondaiTypes(prisma)}.`);
   if (env.NODE_ENV === 'production') {
     console.log('NODE_ENV=production: bỏ qua tài khoản, lịch sử và đề mẫu. Tạo admin bằng npm run create-admin.');
