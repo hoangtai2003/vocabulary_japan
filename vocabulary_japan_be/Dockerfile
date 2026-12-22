@@ -5,6 +5,10 @@
 FROM node:24-slim AS build
 WORKDIR /app
 
+# Prisma chọn bản engine theo OpenSSL có trong máy lúc npm ci. Giai đoạn build và image chạy phải
+# cùng có OpenSSL, nếu không migrate sẽ tìm bản engine khác rồi lỗi "Can't write to .../engines".
+RUN apt-get update && apt-get install -y --no-install-recommends openssl && rm -rf /var/lib/apt/lists/*
+
 # prisma.config.ts đọc DATABASE_URL ngay cả khi chỉ chạy prisma generate (postinstall).
 # Giá trị giả này chỉ tồn tại trong giai đoạn build, không vào image chạy.
 ENV DATABASE_URL=postgresql://build:build@localhost:5432/build
@@ -22,8 +26,8 @@ FROM node:24-slim
 ENV NODE_ENV=production
 WORKDIR /app
 
-# ffmpeg đổi WAV của VOICEVOX sang MP3 (FR-087).
-RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*
+# ffmpeg đổi WAV của VOICEVOX sang MP3 (FR-087); openssl để Prisma nhận đúng engine như lúc build.
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg openssl && rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /app/package.json /app/prisma.config.ts ./
 COPY --from=build /app/node_modules ./node_modules
