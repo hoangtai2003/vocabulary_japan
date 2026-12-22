@@ -2,6 +2,7 @@ import { PageHeader } from '@/components/layout/PageHeader';
 import { AudioCredit } from '@/components/audio/AudioCredit';
 import { DataSection } from '@/components/profile/DataSection';
 import { DisplayNameForm } from '@/components/profile/DisplayNameForm';
+import { InstallSection } from '@/components/profile/InstallSection';
 import { PasswordForm } from '@/components/profile/PasswordForm';
 import { ProfileSection } from '@/components/profile/ProfileSection';
 import { StudySettingsForm } from '@/components/profile/StudySettingsForm';
@@ -40,6 +41,7 @@ export default function ProfilePage() {
         <ProfileSection title="Cài đặt học" description="Lưu ngay khi bạn chọn.">
           <StudySettingsForm settings={user.settings} />
         </ProfileSection>
+        <InstallSection />
         <ProfileSection title="Đổi mật khẩu">
           <PasswordForm />
         </ProfileSection>

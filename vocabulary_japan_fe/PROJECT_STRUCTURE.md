@@ -4,9 +4,9 @@ Cột "GĐ" là giai đoạn tạo file (mục 11 của prompt). ✅ = đã có.
 
 ```
 .
-├── index.html                 ✅ 1  HTML gốc, script áp .dark trước khi React render, tải Google Fonts (GĐ3)
+├── index.html                 ✅ 1  HTML gốc, script áp .dark và màu thanh trạng thái trước khi React render
 ├── package.json               ✅ 1  Phiên bản cố định, script dev/build/preview/test/typecheck
-├── vite.config.ts             ✅ 1  Vite + React + Tailwind v4, alias @ → src, cấu hình Vitest (jsdom)
+├── vite.config.ts             ✅ 1  Vite + React + Tailwind v4 + PWA (manifest, service worker), alias @ → src, cấu hình Vitest (jsdom)
 ├── tsconfig.json              ✅ 1  Gốc, tham chiếu app + node
 ├── tsconfig.app.json          ✅ 1  TS strict cho src/
 ├── tsconfig.node.json         ✅ 1  TS cho file cấu hình
@@ -18,7 +18,8 @@ Cột "GĐ" là giai đoạn tạo file (mục 11 của prompt). ✅ = đã có.
 ├── README.md                  ✅ 5  Cách chạy cùng backend, biến môi trường,
 │                                lệnh build và thư mục đầu ra dist/ (deploy theo ../DEPLOY.md)
 ├── public/
-│   └── favicon.svg            ✅ 2  Con dấu son 字
+│   ├── favicon.svg            ✅ 2  Con dấu son 字
+│   └── icon-*.png, apple-touch-icon.png  Biểu tượng app cài trên điện thoại, làm từ favicon.svg
 └── src/
     ├── main.tsx               ✅ 2  Điểm vào, render App
     ├── App.tsx                ✅ 2  QueryClientProvider + AuthProvider; GĐ3 thêm RouterProvider
@@ -165,6 +166,19 @@ Cột "GĐ" là giai đoạn tạo file (mục 11 của prompt). ✅ = đã có.
 | `src/pages/AdminAudioPage.tsx` | `/quan-tri/am-thanh`: tiến độ, lọc, nghe thử, tạo lại |
 | `src/utils/romaji.ts` | Đổi romaji sang hiragana khi gõ. Chỉ có ở frontend, server chỉ chấm kana |
 | `src/api/{listeningApi,audioAdminApi}.ts`, `src/hooks/queries/{useListening,useAdminAudio}.ts`, `src/types/{listening,audio}.ts` | API, hook, kiểu dữ liệu |
+
+## App cài trên điện thoại (PWA, API_CONTRACT.md phụ lục N)
+
+| File | Vai trò |
+| --- | --- |
+| `src/pwa/serviceWorker.ts` | Đăng ký service worker, phát hiện bản mới, kích hoạt rồi tải lại, tự tải khi bản quá cũ |
+| `src/stores/pwaStore.ts`, `src/hooks/useBusySession.ts` | Có bản mới, bản quá cũ; đếm lượt đang dở để hoãn thông báo |
+| `src/components/pwa/UpdateNotice.tsx` | Thông báo "Có bản mới", xếp chung chỗ với toast |
+| `src/components/pwa/OfflineBanner.tsx`, `src/hooks/useOnline.ts` | Dải báo ngoại tuyến, tải lại dữ liệu lỗi khi có mạng |
+| `src/components/profile/InstallSection.tsx` | Mục Cài app trong Hồ sơ |
+| `src/stores/installStore.ts`, `src/utils/installPlatform.ts`, `src/hooks/useStandalone.ts` | Lời mời cài của trình duyệt, cách cài theo thiết bị, đang chạy như app đã cài |
+| `src/api/clientVersion.ts` | Số phiên bản gửi trong header `X-Client-Version` |
+| `src/fonts-latin.css`, `src/fonts-jp.css` | Font tự host; font Nhật tải riêng |
 
 ## Phân quyền và quản lý người dùng (API_CONTRACT.md phụ lục L)
 

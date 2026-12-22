@@ -12,7 +12,7 @@ Các chi tiết đã chốt khi làm frontend nằm ở **Phụ lục** cuối f
 
 ## 4.2 Client và cách tổ chức
 
-- Một client duy nhất ở `src/api/client.ts`: fetch wrapper, tiền tố `/api`, `credentials: "include"`, header JSON, timeout 15 giây.
+- Một client duy nhất ở `src/api/client.ts`: fetch wrapper, tiền tố `/api`, `credentials: "include"`, header JSON, `X-Client-Version` (phụ lục N), timeout 15 giây.
 - Response lỗi luôn có dạng `{ error: { code, message, fields? } }`. Client ném `ApiError` có `status`, `code`, `message`, `fields`.
 - Khi nhận 401 ở bất kỳ request nào trừ `/auth/login` và `/auth/me`: xóa cache người dùng và chuyển về `/dang-nhap?next=<trang hiện tại>`.
 - Các module: `authApi`, `wordsApi`, `reviewApi`, `kanjiApi`, `listeningApi`, `quizApi`, `statsApi`, `meApi`, `adminApi`, `audioAdminApi`, và cho module luyện đề (SRS 2.0) `examsApi`, `examAdminApi`. Mỗi hàm có kiểu tham số và kiểu trả về.
@@ -43,6 +43,7 @@ App chạy thật luôn gọi backend. API giả lập chỉ còn dùng trong te
 | 403  | `ACCOUNT_LOCKED`      | Đăng nhập đúng mật khẩu vào tài khoản bị khóa        |
 | 409  | `DEFAULT_GROUP`       | Xóa nhóm quyền mặc định                              |
 | 409  | `SYSTEM_GROUP`        | Bớt quyền hoặc xóa nhóm hệ thống                     |
+| 426  | `CLIENT_OUTDATED`     | Bản giao diện quá cũ. `details: { min_version }` (phụ lục N) |
 | 429  | `RATE_LIMITED`        | Gửi quá nhiều request                                |
 | 500  | `INTERNAL_ERROR`      | Lỗi server                                           |
 
@@ -716,3 +717,13 @@ interface ListeningResult {
 - **Mức nhớ**: sai → 1; đúng có dùng gợi ý (`used_hint`, chỉ ở `dictation`) → 3; đúng → 4. Nghe lại và nghe chậm không làm giảm mức.
 - Câu sai quay lại cuối phiên một lần (giao diện làm), giống thẻ và viết chữ.
 - Bấm loa không ghi gì. Trang Luyện nghe và mục Giới thiệu trong Hồ sơ phải hiện `credit`.
+
+### N. Phiên bản giao diện (app cài trên điện thoại)
+
+Theo "Đặc tả – Cài app trên điện thoại (PWA)" (FR-094, BR-266), chốt ngày 22/12/2026.
+
+- Mọi request của `src/api/client.ts` gửi header `X-Client-Version`: số nguyên dương, là `CLIENT_VERSION` trong `src/api/clientVersion.ts`.
+- Server so với `MIN_CLIENT_VERSION` trong `src/middleware/clientVersion.ts`. Nhỏ hơn → **426 `CLIENT_OUTDATED`**, `details: { min_version: number }`, không xử lý gì thêm. Kiểm tra này đứng trước mọi kiểm tra khác, kể cả đăng nhập.
+- Thiếu header hoặc header không phải số nguyên dương thì cho qua: thẻ `<img>`, `<audio>` và lệnh kiểm tra server không gửi được header này.
+- **Khi nào tăng số**: chỉ khi đổi API không tương thích ngược. Tăng `CLIENT_VERSION` và `MIN_CLIENT_VERSION` lên cùng một số, trong cùng một lần deploy. Thay đổi khác không đụng tới hai số này.
+- **Phía giao diện**: nhận `CLIENT_OUTDATED` thì tải bản mới ngay, kể cả đang giữa một lượt, vì mọi request khác cũng sẽ bị từ chối. Câu trả lời đề thi chưa gửi vẫn nằm trong hàng đợi trên máy và được gửi sau khi tải lại. Server chưa có bản mới (đang deploy) thì báo và để người dùng thử lại, không tải lại liên tục.

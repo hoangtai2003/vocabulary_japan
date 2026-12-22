@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { buttonClasses } from '@/components/ui/buttonStyles';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Seal } from '@/components/ui/Seal';
+import { useBusySession } from '@/hooks/useBusySession';
 import type { ListeningQuestion, ListeningResult } from '@/types/listening';
 import { shouldRequeue } from '@/utils/srs';
 import { ListeningCard } from './ListeningCard';
@@ -25,6 +26,7 @@ export function ListeningSession({
   const [results, setResults] = useState<ListeningResult[]>([]);
   const [turn, setTurn] = useState(0);
   const current = queue[0];
+  useBusySession(current !== undefined);
 
   if (!current) {
     const correct = results.filter((r) => r.is_correct).length;

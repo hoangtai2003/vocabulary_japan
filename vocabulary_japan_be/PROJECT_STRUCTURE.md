@@ -131,6 +131,12 @@ Cột "GĐ" là giai đoạn tạo file (prompt backend, mục 10). ✅ = đã c
 | `src/modules/listening/` | `/listening/today`, `/listening/hint/:wordId`, `/listening/answers` |
 | `prisma/migrations/20261222150000_audio_listening/` | Cột âm thanh của `words`, bảng `audio_jobs`, `listening_cards`, `listening_logs`; thêm quyền `listening` cho nhóm hệ thống |
 
+## App cài trên điện thoại (API_CONTRACT.md phụ lục N)
+
+| File | Vai trò |
+| --- | --- |
+| `src/middleware/clientVersion.ts` | Bản giao diện thấp hơn `MIN_CLIENT_VERSION` → 426 `CLIENT_OUTDATED` |
+
 ## Phân quyền và quản lý người dùng (API_CONTRACT.md phụ lục L)
 
 | File | Vai trò |

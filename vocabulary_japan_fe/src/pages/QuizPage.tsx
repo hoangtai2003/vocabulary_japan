@@ -9,6 +9,7 @@ import { Modal } from '@/components/ui/Modal';
 import { useStartQuiz, useSubmitQuiz } from '@/hooks/queries/useQuiz';
 import { useAuth } from '@/hooks/useAuth';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useBusySession } from '@/hooks/useBusySession';
 import { useLeaveGuard } from '@/hooks/useLeaveGuard';
 import type {
   QuizResult as QuizResultData,
@@ -67,6 +68,7 @@ export default function QuizPage() {
 
   // Đang làm dở (đã bắt đầu, chưa nộp) thì hỏi trước khi rời trang.
   const blocker = useLeaveGuard(state.step === 'playing');
+  useBusySession(state.step === 'playing');
 
   const start = () => {
     setSetupErrors({ message: null });

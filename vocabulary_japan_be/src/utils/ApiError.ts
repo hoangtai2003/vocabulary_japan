@@ -12,6 +12,8 @@ export type ErrorCode =
   | 'ACCOUNT_LOCKED'
   | 'DEFAULT_GROUP'
   | 'SYSTEM_GROUP'
+  // Bản giao diện quá cũ (API_CONTRACT.md phụ lục N)
+  | 'CLIENT_OUTDATED'
   | 'RATE_LIMITED'
   | 'INTERNAL_ERROR'
   // Module luyện đề (SRS 2.0, mục 5.2)

@@ -44,11 +44,12 @@
 
 	# Mọi đường dẫn khác: file tĩnh nếu có, không thì index.html để React Router xử lý
 	# (tải lại ở /tu-vung, /quan-tri... không bị 404). Không cache index.html, để bản deploy
-	# mới có hiệu lực ngay.
+	# mới có hiệu lực ngay. sw.js (service worker) cũng đi qua đây: no-cache để app đã cài luôn thấy bản mới.
 	handle {
 		root * /srv
 		import security_headers
 		header Cache-Control "no-cache"
+		header /manifest.webmanifest Content-Type "application/manifest+json"
 		try_files {path} /index.html
 		file_server
 	}

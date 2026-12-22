@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { useAuth } from '@/hooks/useAuth';
+import { useBusySession } from '@/hooks/useBusySession';
 import { useGradeWord } from '@/hooks/queries/useReviews';
 import { useTopics } from '@/hooks/queries/useWords';
 import { playAudio } from '@/stores/audioStore';
@@ -57,6 +58,8 @@ export function StudySession({ kind, title, words, note }: StudySessionProps) {
       reset();
     };
   }, [kind, initialWords, start, reset]);
+
+  useBusySession(activeKind === kind && queue.length > 0);
 
   if (activeKind !== kind) return null;
 

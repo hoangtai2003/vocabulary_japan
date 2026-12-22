@@ -4,9 +4,9 @@ import { useEditorStatusStore, type FieldSaveState } from '@/stores/editorStatus
 
 const DEFAULT_DELAY_MS = 700;
 
-/** Máy chủ từ chối dữ liệu (4xx, trừ 401 hết phiên, 408 và 429): gửi lại y nguyên cũng không lưu được. */
+/** Máy chủ từ chối dữ liệu (4xx, trừ 401 hết phiên, 408, 426 bản quá cũ và 429): gửi lại y nguyên cũng không lưu được. */
 function isRejected(error: unknown): boolean {
-  return isApiError(error) && error.status >= 400 && error.status < 500 && ![401, 408, 429].includes(error.status);
+  return isApiError(error) && error.status >= 400 && error.status < 500 && ![401, 408, 426, 429].includes(error.status);
 }
 
 /** Các trường khác nhau giữa bản nháp và bản đã lưu (so bằng JSON). */
