@@ -104,3 +104,15 @@ Cột "GĐ" là giai đoạn tạo file (prompt backend, mục 10). ✅ = đã c
     │                                2.0: markup, exam (frontend chép)
     └── helpers/               ✅ 6  fixtures, globalSetup, db, api, testDbUrl, contract (schema zod của mọi response)
 ```
+
+## Luyện viết chữ Hán
+
+| File | Vai trò |
+|---|---|
+| `prisma/kanji.ts` | Đọc `seed-data/kanji.json` và file nét, thêm chữ còn thiếu (seed) |
+| `prisma/seed-data/kanji.json` | Danh sách chữ (các cột theo đặc tả mục 3.1); hiện có 20 chữ N3 để thử |
+| `prisma/seed-data/kanjivg/` | File SVG của KanjiVG cho đúng các chữ trong danh sách, CC BY-SA 3.0. Thêm chữ thì thêm file `<mã 5 chữ số hex>.svg` |
+| `src/domain/handwriting.ts` | Chấm chữ viết theo nét (chép đôi với frontend) |
+| `src/utils/kanjiVg.ts` | Đổi đường SVG của KanjiVG thành dãy điểm |
+| `src/modules/kanji/` | `/kanji/session`, `/kanji/due-count`, `/kanji/:character/review` |
+| `src/serializers/kanji.ts` | `KanjiCard` của hợp đồng |

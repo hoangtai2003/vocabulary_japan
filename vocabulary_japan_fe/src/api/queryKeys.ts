@@ -25,6 +25,10 @@ export const queryKeys = {
     due: ['reviews', 'due'] as const,
     dueWithLimit: (limit: number) => ['reviews', 'due', { limit }] as const,
   },
+  kanji: {
+    session: ['kanji', 'session'] as const,
+    dueCount: ['kanji', 'due-count'] as const,
+  },
   stats: {
     all: ['stats'] as const,
     overview: ['stats', 'overview'] as const,

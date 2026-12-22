@@ -9,6 +9,8 @@ import { MAX_CALENDAR_DAYS } from './schemas.ts';
 /**
  * Thống kê (prompt mục 5.4). Mọi con số tính bằng truy vấn gộp trong PostgreSQL (count, groupBy
  * theo local_date / is_new), không tải từng dòng review_logs lên bộ nhớ. Ngày, tuần theo APP_TIMEZONE.
+ * Lượt viết chữ Hán (kanji_review_logs) tính vào streak, biểu đồ tuần và lịch, không tính vào mục
+ * tiêu hôm nay, từ đã học, đã thuộc (API_CONTRACT.md phụ lục F).
  */
 
 /** GET /stats/overview */
@@ -31,8 +33,13 @@ export async function getOverview(user: User, now = new Date()) {
     }),
   ]);
 
+  const writingDays = await prisma.kanjiReviewLog.findMany({
+    where: { userId: user.id },
+    distinct: ['localDate'],
+    select: { localDate: true },
+  });
   const streak = computeStreak(
-    activeDays.map((d) => d.localDate),
+    [...activeDays, ...writingDays].map((d) => d.localDate),
     now,
     tz,
   );
@@ -62,13 +69,14 @@ export async function getOverview(user: User, now = new Date()) {
 
 /** Đếm lượt chấm theo (local_date, is_new) trong khoảng ngày, do PostgreSQL gộp sẵn. */
 async function countsByDate(userId: string, from: string, to: string) {
-  const rows = await prisma.reviewLog.groupBy({
-    by: ['localDate', 'isNew'],
+  const args = {
+    by: ['localDate', 'isNew'] as ['localDate', 'isNew'],
     where: { userId, localDate: { gte: from, lte: to } },
-    _count: { _all: true },
-    orderBy: { localDate: 'asc' },
-  });
-  return rows.map((r) => ({
+    _count: { _all: true as const },
+    orderBy: { localDate: 'asc' as const },
+  };
+  const [words, kanji] = await Promise.all([prisma.reviewLog.groupBy(args), prisma.kanjiReviewLog.groupBy(args)]);
+  return [...words, ...kanji].map((r) => ({
     localDate: r.localDate,
     isNew: r.isNew,
     count: typeof r._count === 'object' ? (r._count._all ?? 0) : 0,
@@ -119,5 +127,6 @@ export async function getCalendar(userId: string, from: string, to: string) {
   for (const row of await countsByDate(userId, from, to)) {
     totals.set(row.localDate, (totals.get(row.localDate) ?? 0) + row.count);
   }
-  return { days: [...totals].map(([date, count]) => ({ date, count })) };
+  const days = [...totals].sort(([a], [b]) => a.localeCompare(b));
+  return { days: days.map(([date, count]) => ({ date, count })) };
 }

@@ -12,6 +12,10 @@ export const settingsSchema = z
     daily_goal: z.union([z.literal(5), z.literal(10), z.literal(20)], { error: 'Số từ mỗi ngày là 5, 10 hoặc 20' }),
     level: jlptLevelSchema,
     theme: z.enum(['light', 'dark', 'system'], { error: 'Giao diện không hợp lệ' }),
+    new_kanji_per_day: z.union([z.literal(3), z.literal(5), z.literal(10)], {
+      error: 'Số chữ mới mỗi ngày là 3, 5 hoặc 10',
+    }),
+    kanji_prompt: z.enum(['random', 'han_viet', 'meaning'], { error: 'Kiểu đề không hợp lệ' }),
   })
   .partial()
   .strict();

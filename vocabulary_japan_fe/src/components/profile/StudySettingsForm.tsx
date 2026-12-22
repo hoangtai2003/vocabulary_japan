@@ -3,7 +3,16 @@ import { OptionGroup } from '@/components/ui/OptionGroup';
 import { useUpdateSettings } from '@/hooks/queries/useAccount';
 import { useThemeStore } from '@/stores/themeStore';
 import { toast } from '@/stores/toastStore';
-import { DAILY_GOALS, type DailyGoal, type ThemePreference, type UserSettings } from '@/types/user';
+import {
+  DAILY_GOALS,
+  KANJI_PROMPTS,
+  NEW_KANJI_PER_DAY,
+  type DailyGoal,
+  type KanjiPromptSetting,
+  type NewKanjiPerDay,
+  type ThemePreference,
+  type UserSettings,
+} from '@/types/user';
 import { JLPT_LEVELS, type JlptLevel } from '@/types/word';
 
 const THEME_LABELS: Record<ThemePreference, string> = {
@@ -12,9 +21,17 @@ const THEME_LABELS: Record<ThemePreference, string> = {
   system: 'Theo hệ thống',
 };
 
+const PROMPT_LABELS: Record<KanjiPromptSetting, string> = {
+  random: 'Ngẫu nhiên',
+  han_viet: 'Âm Hán Việt',
+  meaning: 'Nghĩa',
+};
+
 function successMessage<K extends keyof UserSettings>(key: K, value: UserSettings[K]): string {
   if (key === 'daily_goal') return `Đã đặt mục tiêu ${value} từ mới mỗi ngày, áp dụng từ ngày mai.`;
   if (key === 'level') return `Sẽ học từ ${value} từ ngày mai.`;
+  if (key === 'new_kanji_per_day') return `Đã đặt ${value} chữ mới mỗi ngày, áp dụng từ ngày mai.`;
+  if (key === 'kanji_prompt') return `Đã đổi kiểu đề: ${PROMPT_LABELS[value as KanjiPromptSetting]}.`;
   return `Đã đổi giao diện: ${THEME_LABELS[value as ThemePreference]}.`;
 }
 
@@ -71,6 +88,20 @@ export function StudySettingsForm({ settings }: { settings: UserSettings }) {
         value={value.level}
         onChange={(level) => void change('level', level)}
         options={JLPT_LEVELS.map((level) => ({ value: level, label: level }))}
+      />
+      <OptionGroup<NewKanjiPerDay>
+        legend="Số chữ Hán mới mỗi ngày"
+        name="new_kanji_per_day"
+        value={value.new_kanji_per_day}
+        onChange={(count) => void change('new_kanji_per_day', count)}
+        options={NEW_KANJI_PER_DAY.map((count) => ({ value: count, label: `${count} chữ` }))}
+      />
+      <OptionGroup<KanjiPromptSetting>
+        legend="Kiểu đề khi viết chữ"
+        name="kanji_prompt"
+        value={value.kanji_prompt}
+        onChange={(prompt) => void change('kanji_prompt', prompt)}
+        options={KANJI_PROMPTS.map((prompt) => ({ value: prompt, label: PROMPT_LABELS[prompt] }))}
       />
       <OptionGroup<ThemePreference>
         legend="Giao diện"

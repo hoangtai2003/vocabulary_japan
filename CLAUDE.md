@@ -37,7 +37,7 @@ Agent để soát sau khi sửa: `contract-reviewer` (FE, BE và hợp đồng c
 ## Quy tắc chung
 
 1. **Hợp đồng trước, code sau.** Mọi thay đổi API bắt đầu bằng sửa `API_CONTRACT.md`, rồi mới sửa BE, FE và mock test. Không để FE và BE lệch nhau.
-2. **Logic chép đôi phải giữ giống nhau.** Các hàm thuần có ở cả hai bên: BE `src/domain/` ↔ FE `src/utils/` gồm `srs`, `streak`, `quiz`, `today`, `normalize`, `dates`, `random`, `markup`, `exam`. Sửa một bên thì sửa bên kia và chạy test cả hai.
+2. **Logic chép đôi phải giữ giống nhau.** Các hàm thuần có ở cả hai bên: BE `src/domain/` ↔ FE `src/utils/` gồm `srs`, `streak`, `quiz`, `today`, `normalize`, `dates`, `random`, `markup`, `exam`, `handwriting`. Sửa một bên thì sửa bên kia và chạy test cả hai.
 3. **Dữ liệu từ vựng gốc** nằm ở `vocabulary_japan_be/prisma/seed-data/`. FE chỉ giữ bản sao cho test ở `src/test/mock/data/`.
 4. **Mock chỉ dùng cho test.** App chạy thật luôn gọi backend. Không thêm lại chế độ mock, tài khoản mẫu trên giao diện, hay dữ liệu cứng trong code app.
 5. **Tiếng Việt** cho mọi chữ trên giao diện, thông báo lỗi API (`message`), comment, tài liệu và commit message. Tên biến, hàm, file bằng tiếng Anh. Đường dẫn trang bằng tiếng Việt không dấu (`/tu-vung`, `/on-tap`, `/quan-tri/de-thi`).

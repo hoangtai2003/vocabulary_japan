@@ -118,7 +118,7 @@ docker compose logs -f web      # Ctrl+C để thoát; thấy "certificate obtai
 ## 5. Dữ liệu ban đầu và tài khoản admin
 
 ```bash
-# Chủ đề, từ vựng và danh sách dạng mondai của module luyện đề (ở production, seed bỏ qua tài
+# Chủ đề, từ vựng, chữ Hán luyện viết và danh sách dạng mondai của module luyện đề (ở production, seed bỏ qua tài
 # khoản, lịch sử và đề mẫu). Chạy lại không tạo trùng. Bản cập nhật có module luyện đề: chạy lại
 # lệnh này một lần sau khi deploy để có danh sách dạng mondai N4.
 docker compose exec api node prisma/seed.ts

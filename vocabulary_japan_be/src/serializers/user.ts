@@ -12,6 +12,8 @@ export interface UserJson {
     daily_goal: number;
     level: JlptLevel;
     theme: 'light' | 'dark' | 'system';
+    new_kanji_per_day: number;
+    kanji_prompt: 'random' | 'han_viet' | 'meaning';
   };
 }
 
@@ -27,6 +29,8 @@ export function toUserJson(user: User): UserJson {
       daily_goal: user.dailyGoal,
       level: user.level,
       theme: user.theme,
+      new_kanji_per_day: user.newKanjiPerDay,
+      kanji_prompt: user.kanjiPrompt,
     },
   };
 }

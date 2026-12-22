@@ -137,3 +137,15 @@ Cột "GĐ" là giai đoạn tạo file (mục 11 của prompt). ✅ = đã có.
             │                      mặc định chưa có đề; test thêm dữ liệu bằng server.use), index
             └── data/              Bản sao seed-data của backend: words.json, topics.json, words.test.ts
 ```
+
+## Luyện viết chữ Hán
+
+| File | Vai trò |
+|---|---|
+| `src/pages/WritingPage.tsx` | Trang `/viet-chu`: số chữ đến hạn, chữ mới, trạng thái rỗng, ghi nguồn KanjiVG |
+| `src/components/kanji/WritingSession.tsx` | Hàng đợi của phiên, kiểu đề, chữ Quên quay lại một lần |
+| `src/components/kanji/WritingCard.tsx` | Đề, gợi ý, xem cách viết, kiểm tra, kết quả |
+| `src/components/kanji/WritingCanvas.tsx` | Ô vẽ bằng ngón tay, bút, chuột |
+| `src/components/kanji/StrokeOrder.tsx` | Vẽ lại chữ mẫu từng nét |
+| `src/api/kanjiApi.ts`, `src/hooks/queries/useKanji.ts`, `src/types/kanji.ts` | API, hook, kiểu dữ liệu |
+| `src/utils/handwriting.ts` | Chấm chữ viết theo nét (chép đôi với backend) |
