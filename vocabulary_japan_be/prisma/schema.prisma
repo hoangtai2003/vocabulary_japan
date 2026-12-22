@@ -47,18 +47,28 @@ enum KanjiPrompt {
   meaning
 }
 
+enum UserStatus {
+  active
+  locked
+}
+
 model User {
-  id             String          @id @default(uuid())
-  email          String          @unique // lưu dạng chữ thường
-  passwordHash   String          @map("password_hash")
-  displayName    String          @map("display_name")
-  role           Role            @default(user)
-  dailyGoal      Int             @default(10) @map("daily_goal") // 5 | 10 | 20, kiểm tra bằng zod
-  level          JlptLevel       @default(N5)
-  theme          Theme           @default(system)
-  newKanjiPerDay Int             @default(5) @map("new_kanji_per_day") // 3 | 5 | 10, kiểm tra bằng zod
-  kanjiPrompt    KanjiPrompt     @default(random) @map("kanji_prompt")
-  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  id             String           @id @default(uuid())
+  email          String           @unique // lưu dạng chữ thường
+  passwordHash   String           @map("password_hash")
+  displayName    String           @map("display_name")
+  role           Role             @default(user)
+  dailyGoal      Int              @default(10) @map("daily_goal") // 5 | 10 | 20, kiểm tra bằng zod
+  level          JlptLevel        @default(N5)
+  theme          Theme            @default(system)
+  status         UserStatus       @default(active)
+  lockReason     String           @default("") @map("lock_reason") // chỉ admin thấy (BR-223)
+  groupId        String?          @map("group_id") // null với admin
+  lastStudiedAt  DateTime?        @map("last_studied_at") @db.Timestamptz(3) // BR-232; quiz bị dọn sau 2 giờ nên phải lưu riêng
+  searchText     String           @default("") @map("search_text") // tên và email đã bỏ dấu, viết thường
+  newKanjiPerDay Int              @default(5) @map("new_kanji_per_day") // 3 | 5 | 10, kiểm tra bằng zod
+  kanjiPrompt    KanjiPrompt      @default(random) @map("kanji_prompt")
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
   sessions       Session[]
   userWords      UserWord[]
   reviewLogs     ReviewLog[]
@@ -70,8 +80,53 @@ model User {
   userKanji      UserKanji[]
   kanjiLogs      KanjiReviewLog[]
   dailyNewKanji  DailyNewKanji[]
+  // Không cho xóa nhóm còn thành viên; phải chuyển thành viên trước.
+  group          PermissionGroup? @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  auditActions   AuditLog[]       @relation("actor")
+  auditEntries   AuditLog[]       @relation("target")
 
+  @@index([groupId])
   @@map("users")
+}
+
+/**
+ * Nhóm quyền. Đúng một nhóm mặc định: migration có unique index từng phần trên is_default.
+ * Nhóm hệ thống luôn có mọi quyền, cột features của nó không được dùng (utils/features.ts).
+ */
+model PermissionGroup {
+  id          String   @id @default(uuid())
+  name        String
+  nameKey     String   @unique @map("name_key") // tên viết thường, để không trùng
+  description String   @default("")
+  features    String[]
+  isDefault   Boolean  @default(false) @map("is_default")
+  isSystem    Boolean  @default(false) @map("is_system")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  users       User[]
+
+  @@map("permission_groups")
+}
+
+/**
+ * Nhật ký quản trị người dùng và nhóm (BR-233). Giữ tên người thực hiện, không giữ email.
+ */
+model AuditLog {
+  id           String   @id @default(uuid())
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  actorId      String?  @map("actor_id") // null: đã xóa tài khoản, hoặc script (bySystem)
+  actorName    String   @map("actor_name")
+  bySystem     Boolean  @default(false) @map("by_system")
+  action       String
+  targetUserId String?  @map("target_user_id")
+  groupName    String?  @map("group_name") // chỉ ở nhật ký nhóm; giữ cả khi nhóm đã xóa
+  before       Json?
+  after        Json?
+  actor        User?    @relation("actor", fields: [actorId], references: [id], onDelete: SetNull)
+  targetUser   User?    @relation("target", fields: [targetUserId], references: [id], onDelete: Cascade)
+
+  @@index([targetUserId, createdAt])
+  @@index([actorId])
+  @@map("audit_logs")
 }
 
 model Session {

@@ -116,3 +116,14 @@ Cột "GĐ" là giai đoạn tạo file (prompt backend, mục 10). ✅ = đã c
 | `src/utils/kanjiVg.ts` | Đổi đường SVG của KanjiVG thành dãy điểm |
 | `src/modules/kanji/` | `/kanji/session`, `/kanji/due-count`, `/kanji/:character/review` |
 | `src/serializers/kanji.ts` | `KanjiCard` của hợp đồng |
+
+## Phân quyền và quản lý người dùng (API_CONTRACT.md phụ lục L)
+
+| File | Vai trò |
+| --- | --- |
+| `src/utils/features.ts` | Danh sách tính năng, quyền thực tế của một người (`featuresOf`) |
+| `src/middleware/requireFeature.ts` | Thiếu quyền → 403 `FEATURE_DISABLED` |
+| `src/modules/exams/access.ts` | Ngoại lệ cho người mất quyền luyện đề: làm nốt lượt dở, xem kết quả trong 24 giờ |
+| `src/utils/lastStudied.ts` | Ghi lần học gần nhất |
+| `src/modules/adminUsers/` | `users` (danh sách, chi tiết, chuyển nhóm, khóa, vai trò), `groups` (nhóm quyền), `audit` (nhật ký), `locks` (khóa admin và nhóm khi ghi song song) |
+| `prisma/migrations/20261222120000_user_permissions/` | Bảng `permission_groups`, `audit_logs`; tạo nhóm "Đầy đủ" và xếp mọi học viên hiện có vào đó |

@@ -1,4 +1,5 @@
 import { Skeleton } from '@/components/ui/Skeleton';
+import { cn } from '@/utils/cn';
 import type { StatsOverview } from '@/types/api';
 
 interface Stat {
@@ -8,8 +9,12 @@ interface Stat {
   note?: string;
 }
 
-/** Bốn chỉ số: streak hiện tại, streak dài nhất, tổng từ đã học, từ đã thuộc. */
-export function StatGrid({ stats }: { stats: StatsOverview | undefined }) {
+/**
+ * Bốn chỉ số: streak hiện tại, streak dài nhất, tổng từ đã học, từ đã thuộc. Người không có
+ * flashcard chỉ thấy hai chỉ số streak (showWords = false).
+ */
+export function StatGrid({ stats, showWords }: { stats: StatsOverview | undefined; showWords: boolean }) {
+  const count = showWords ? 4 : 2;
   const items: Stat[] | null = stats
     ? [
         { label: 'Streak hiện tại', value: stats.streak_days, unit: 'ngày' },
@@ -21,12 +26,12 @@ export function StatGrid({ stats }: { stats: StatsOverview | undefined }) {
           unit: 'từ',
           note: 'Khoảng ôn từ 21 ngày',
         },
-      ]
+      ].slice(0, count)
     : null;
 
   return (
-    <dl className="grid grid-cols-2 border-l border-t border-rule md:grid-cols-4">
-      {(items ?? Array.from({ length: 4 }, () => null)).map((item, i) => (
+    <dl className={cn('grid grid-cols-2 border-l border-t border-rule', showWords && 'md:grid-cols-4')}>
+      {(items ?? Array.from({ length: count }, () => null)).map((item, i) => (
         <div
           key={item?.label ?? i}
           className="flex flex-col gap-1 border-b border-r border-rule bg-surface px-4 py-3"

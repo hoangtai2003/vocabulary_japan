@@ -2,7 +2,7 @@ import type { Quality } from '@/types/api';
 import { DEFAULT_WORD_STATE } from '@/types/word';
 import { applyGrade } from '@/utils/srs';
 import { readDb, updateDb } from '../db';
-import { api, errors, handle, http, HttpResponse, intParam, readJson, requireUser } from './http';
+import { api, errors, handle, http, HttpResponse, intParam, readJson, requireFeature } from './http';
 import { dueWords, nextDueAt, userStates, withState } from './shared';
 
 export const reviewsHandlers = [
@@ -10,7 +10,7 @@ export const reviewsHandlers = [
     api('/reviews/due'),
     handle(({ request }) => {
       const db = readDb();
-      const user = requireUser(db);
+      const user = requireFeature('flashcards', db);
       const now = new Date();
       const limit = intParam(new URL(request.url), 'limit', 50, 500);
       const due = dueWords(db, user.id, now);
@@ -32,7 +32,7 @@ export const reviewsHandlers = [
       }
 
       const word = updateDb((db) => {
-        const user = requireUser(db);
+        const user = requireFeature('flashcards', db);
         const target = db.words.find((w) => w.id === params.wordId);
         if (!target) throw errors.notFound('Không tìm thấy từ này');
 

@@ -32,6 +32,7 @@ export const statsHandlers = [
       return HttpResponse.json({
         streak_days: streak.current,
         longest_streak: streak.longest,
+        studied_today: todayLogs.length > 0,
         total_learned: states.filter((s) => s.status !== 'new').length,
         mastered: states.filter((s) => s.status === 'mastered').length,
         due_today: dueWords(db, user.id, now).length,

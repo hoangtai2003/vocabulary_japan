@@ -11,6 +11,11 @@ export type ErrorCode =
   | 'NOT_FOUND'
   | 'EMAIL_TAKEN'
   | 'LAST_ADMIN'
+  // Phân quyền (phụ lục L)
+  | 'FEATURE_DISABLED'
+  | 'ACCOUNT_LOCKED'
+  | 'DEFAULT_GROUP'
+  | 'SYSTEM_GROUP'
   | 'RATE_LIMITED'
   | 'INTERNAL_ERROR'
   // Module luyện đề (SRS 2.0, mục 5.2)
@@ -66,6 +71,8 @@ export interface TodayResponse {
   /** Mục tiêu và cấp độ đã chốt cho hôm nay; đổi cài đặt giữa ngày chỉ áp dụng từ ngày mai. */
   goal: number;
   level: JlptLevel;
+  /** Tổng số từ của cấp độ trong kho. */
+  level_total: number;
   new_words: WordWithState[];
   learned_today: number;
 }
@@ -164,6 +171,8 @@ export interface QuizResult {
 export interface StatsOverview {
   streak_days: number;
   longest_streak: number;
+  /** Hôm nay đã chấm thẻ hoặc viết chữ (thứ tính vào chuỗi ngày học). */
+  studied_today: boolean;
   total_learned: number;
   mastered: number;
   due_today: number;

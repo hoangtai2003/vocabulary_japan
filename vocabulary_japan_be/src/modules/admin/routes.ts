@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { requireAdmin } from '../../middleware/requireAdmin.ts';
 import { requireAuth } from '../../middleware/requireAuth.ts';
+import { adminUsersRouter } from '../adminUsers/routes.ts';
 import { examAdminRouter } from '../examAdmin/routes.ts';
 import { adminListQuerySchema, wordInputSchema } from './schemas.ts';
 import { createWord, deleteWord, listAdminWords, updateWord } from './service.ts';
@@ -29,3 +30,6 @@ adminRouter.delete('/admin/words/:id', async (req, res) => {
 
 // Quản trị đề thi (SRS 2.0): cùng lớp requireAuth + requireAdmin ở trên.
 adminRouter.use(examAdminRouter);
+
+// Quản trị người dùng và nhóm quyền (phụ lục L).
+adminRouter.use(adminUsersRouter);

@@ -3,7 +3,7 @@ import { JLPT_LEVELS, type JlptLevel } from '@/types/word';
 import { buildQuestion, gradeQuiz, OPTIONS_PER_QUESTION, pickQuizWords } from '@/utils/quiz';
 import { makeId } from '../crypto';
 import { readDb, updateDb } from '../db';
-import { api, errors, handle, http, HttpResponse, readJson, requireUser } from './http';
+import { api, errors, handle, http, HttpResponse, readJson, requireFeature } from './http';
 import { allWordsWithState } from './shared';
 
 const MODES: QuizMode[] = ['jp_vi', 'vi_jp'];
@@ -31,7 +31,7 @@ export const quizHandlers = [
       const count = body.count as QuizCount;
 
       const result = updateDb((db) => {
-        const user = requireUser(db);
+        const user = requireFeature('quiz', db);
         const pool = allWordsWithState(db, user.id).filter((w) => w.level === level);
         if (pool.length < OPTIONS_PER_QUESTION) {
           throw errors.validation({ level: `Cấp độ ${level} chưa đủ từ để làm quiz` });
@@ -66,7 +66,7 @@ export const quizHandlers = [
         throw errors.validation({ answers: 'answers phải là mảng' });
 
       const db = readDb();
-      const user = requireUser(db);
+      const user = requireFeature('quiz', db);
       const quiz = db.quizzes[body.quiz_id];
       if (!quiz || quiz.user_id !== user.id) throw errors.notFound('Không tìm thấy bài quiz');
       // Giống backend: bài hết hạn sau 2 giờ, và mỗi bài chỉ nộp được một lần.

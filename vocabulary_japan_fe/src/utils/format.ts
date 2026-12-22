@@ -20,6 +20,13 @@ export function formatWeekday(date: Date): string {
   return value.charAt(0).toLowerCase() + value.slice(1);
 }
 
+const fullDate = new Intl.DateTimeFormat('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+/** "21/10/2026" */
+export function formatDate(iso: string): string {
+  return fullDate.format(new Date(iso));
+}
+
 /** "21/10" */
 export function formatShortDate(date: Date): string {
   return shortDate.format(date);

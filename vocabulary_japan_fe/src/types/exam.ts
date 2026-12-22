@@ -504,3 +504,12 @@ export interface UploadResult {
   size: number;
   markup: string;
 }
+
+/** GET /attempts/in-progress */
+export interface OpenAttempt {
+  attempt_id: string;
+  mode: AttemptMode;
+  exam_title: string | null;
+  scope_label: string;
+  started_at: string;
+}

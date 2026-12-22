@@ -1,12 +1,13 @@
 import { Router } from 'express';
 import { currentUser, requireAuth } from '../../middleware/requireAuth.ts';
+import { requireFeature } from '../../middleware/requireFeature.ts';
 import { startQuizSchema, submitQuizSchema } from './schemas.ts';
 import { startQuiz, submitQuiz } from './service.ts';
 
 /** Quiz: POST /quiz/start, POST /quiz/submit. Cần đăng nhập. */
 export const quizRouter = Router();
 
-quizRouter.use('/quiz', requireAuth);
+quizRouter.use('/quiz', requireAuth, requireFeature('quiz'));
 
 quizRouter.post('/quiz/start', async (req, res) => {
   const input = startQuizSchema.parse(req.body);

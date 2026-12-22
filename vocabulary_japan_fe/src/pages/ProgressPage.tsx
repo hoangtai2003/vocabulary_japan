@@ -12,6 +12,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useCalendarStats, useStatsOverview, useWeeklyStats } from '@/hooks/queries/useStats';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useFeatures } from '@/hooks/useFeatures';
 import { heatmapRange } from '@/utils/heatmap';
 
 function ChartSkeleton({ title, height }: { title: string; height: string }) {
@@ -26,6 +27,10 @@ function ChartSkeleton({ title, height }: { title: string; height: string }) {
 
 export default function ProgressPage() {
   useDocumentTitle('Tiến độ');
+  const { can } = useFeatures();
+  const canFlashcards = can('flashcards');
+  // Việc học đầu tiên tính vào biểu đồ: chấm thẻ, không có quyền thì viết chữ.
+  const start = canFlashcards ? { to: '/hoc', label: 'Bắt đầu học' } : can('writing') ? { to: '/viet-chu', label: 'Bắt đầu viết' } : null;
   // Chốt "hôm nay" một lần cho cả trang để khoảng ngày của heatmap không đổi giữa các lần render.
   const today = useMemo(() => new Date(), []);
   const range = useMemo(() => heatmapRange(today), [today]);
@@ -40,7 +45,7 @@ export default function ProgressPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Tiến độ" description="Chuỗi ngày học, số từ đã học và nhịp ôn của bạn." />
+      <PageHeader title="Tiến độ" description={canFlashcards ? 'Chuỗi ngày học, số từ đã học và nhịp ôn của bạn.' : 'Chuỗi ngày học và lịch học của bạn.'} />
 
       {overview.isError ? (
         <ErrorState
@@ -49,18 +54,26 @@ export default function ProgressPage() {
           retrying={overview.isRefetching}
         />
       ) : (
-        <StatGrid stats={overview.data} />
+        <StatGrid stats={overview.data} showWords={canFlashcards} />
       )}
 
       {neverStudied ? (
         <EmptyState
           mark="始"
           title="Chưa có gì để vẽ"
-          description="Học vài từ đầu tiên, biểu đồ và lịch học sẽ bắt đầu từ hôm nay."
+          description={
+            canFlashcards
+              ? 'Học vài từ đầu tiên, biểu đồ và lịch học sẽ bắt đầu từ hôm nay.'
+              : start
+                ? 'Viết vài chữ đầu tiên, biểu đồ và lịch học sẽ bắt đầu từ hôm nay.'
+                : 'Biểu đồ và lịch học sẽ hiện ở đây khi có lượt học đầu tiên.'
+          }
           action={
-            <Link to="/hoc" className={buttonClasses()}>
-              Bắt đầu học
-            </Link>
+            start && (
+              <Link to={start.to} className={buttonClasses()}>
+                {start.label}
+              </Link>
+            )
           }
         />
       ) : (
@@ -91,7 +104,7 @@ export default function ProgressPage() {
         </>
       )}
 
-      <ExamStatsSection />
+      {can('exams') && <ExamStatsSection />}
     </div>
   );
 }

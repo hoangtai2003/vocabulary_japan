@@ -6,12 +6,14 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { useDueReviews } from '@/hooks/queries/useReviews';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useFeatures } from '@/hooks/useFeatures';
 import { useSessionStore } from '@/stores/sessionStore';
 import { formatNextReview } from '@/utils/format';
 
 /** /on-tap: ôn các từ đến hạn, quá hạn lâu nhất trước. */
 export default function ReviewPage() {
   useDocumentTitle('Ôn tập');
+  const { can } = useFeatures();
   const due = useDueReviews();
   const sessionActive = useSessionStore((s) => s.kind === 'review');
 
@@ -47,9 +49,11 @@ export default function ReviewPage() {
             <Link to="/hoc" className={buttonClasses()}>
               Học từ mới
             </Link>
-            <Link to="/quiz" className={buttonClasses({ variant: 'secondary' })}>
-              Làm quiz
-            </Link>
+            {can('quiz') && (
+              <Link to="/quiz" className={buttonClasses({ variant: 'secondary' })}>
+                Làm quiz
+              </Link>
+            )}
           </div>
         }
       />

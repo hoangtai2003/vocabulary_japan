@@ -1,8 +1,9 @@
 import { loginSchema, registerRequestSchema } from '@/schemas/auth';
 import { zodFieldErrors } from '@/schemas/fieldErrors';
-import { DEFAULT_SETTINGS } from '@/types/user';
+import { DEFAULT_SETTINGS, FEATURES } from '@/types/user';
 import { clearSession, readDb, setSessionUserId, updateDb } from '../db';
 import { makeId, sha256Hex } from '../crypto';
+import { DEFAULT_GROUP } from '../seed';
 import type { MockUserRecord } from '../types';
 import {
   api,
@@ -36,6 +37,8 @@ export const authHandlers = [
         email,
         display_name,
         role: 'user',
+        features: [...FEATURES],
+        group: DEFAULT_GROUP,
         created_at: new Date().toISOString(),
         settings: { ...DEFAULT_SETTINGS },
         password_hash: await sha256Hex(password),

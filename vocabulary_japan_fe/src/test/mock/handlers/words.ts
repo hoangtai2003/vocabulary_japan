@@ -20,6 +20,7 @@ import {
   intParam,
   paginate,
   readJson,
+  requireFeature,
   requireUser,
 } from './http';
 import { allWordsWithState, learnedOn, todayList, userStates, withState } from './shared';
@@ -28,7 +29,7 @@ const LEVEL_ORDER: Record<JlptLevel, number> = { N5: 0, N4: 1, N3: 2 };
 
 function updateWordState(wordId: string, patch: { is_favorite?: boolean; note?: string }) {
   return updateDb((db) => {
-    const user = requireUser(db);
+    const user = requireFeature('dictionary', db);
     const word = db.words.find((w) => w.id === wordId);
     if (!word) throw errors.notFound('Không tìm thấy từ này');
     const states = userStates(db, user.id);
@@ -43,7 +44,7 @@ export const wordsHandlers = [
     handle(() => {
       const now = new Date();
       const result = updateDb((db) => {
-        const user = requireUser(db);
+        const user = requireFeature('flashcards', db);
         const list = todayList(db, user, now);
         const states = userStates(db, user.id);
         const byId = new Map(db.words.map((w) => [w.id, w]));
@@ -52,6 +53,7 @@ export const wordsHandlers = [
           date: toDateKey(now),
           goal: list.goal,
           level: list.level,
+          level_total: db.words.filter((w) => w.level === list.level).length,
           new_words: list.word_ids.flatMap((id) => {
             const word = byId.get(id);
             return word ? [withState(word, states)] : [];
@@ -67,7 +69,7 @@ export const wordsHandlers = [
     api('/words'),
     handle(({ request }) => {
       const db = readDb();
-      const user = requireUser(db);
+      const user = requireFeature('dictionary', db);
       const url = new URL(request.url);
       const level = url.searchParams.get('level');
       const topic = url.searchParams.get('topic');
@@ -100,7 +102,7 @@ export const wordsHandlers = [
     api('/words/:id'),
     handle(({ params }) => {
       const db = readDb();
-      const user = requireUser(db);
+      const user = requireFeature('dictionary', db);
       const word = db.words.find((w) => w.id === params.id);
       if (!word) throw errors.notFound('Không tìm thấy từ này');
       return HttpResponse.json(withState(word, userStates(db, user.id)));

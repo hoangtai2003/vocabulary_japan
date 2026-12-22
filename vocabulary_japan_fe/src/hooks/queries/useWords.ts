@@ -2,7 +2,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-qu
 import { queryKeys } from '@/api/queryKeys';
 import { wordsApi } from '@/api/wordsApi';
 import type { WordsQuery } from '@/types/api';
-import type { JlptLevel, WordWithState } from '@/types/word';
+import type { WordWithState } from '@/types/word';
 
 export const WORDS_PAGE_SIZE = 20;
 
@@ -18,19 +18,6 @@ export function useInfiniteWords(filters: WordFilters) {
     getNextPageParam: (last) =>
       last.page * last.page_size < last.total ? last.page + 1 : undefined,
     placeholderData: keepPreviousData,
-  });
-}
-
-/**
- * Tổng số từ của một cấp độ (GET /words?level=…&page_size=1, chỉ đọc `total`). Dùng để phân
- * biệt "đã học hết" với "cấp độ chưa có từ nào" khi danh sách hôm nay rỗng.
- */
-export function useLevelWordCount(level: JlptLevel, enabled: boolean) {
-  return useQuery({
-    queryKey: queryKeys.words.levelCount(level),
-    queryFn: ({ signal }) => wordsApi.list({ level, page: 1, page_size: 1 }, signal),
-    select: (page) => page.total,
-    enabled,
   });
 }
 

@@ -5,7 +5,7 @@ import { useLogout } from '@/hooks/useLogout';
 import { cn } from '@/utils/cn';
 import { Brand } from './Brand';
 import { DueBadge } from './DueBadge';
-import { SIDEBAR_ITEMS } from './navItems';
+import { SIDEBAR_ITEMS, visibleItems } from './navItems';
 
 /**
  * Sidebar desktop. Mục đang mở không tô nền "pill": có ô vuông son nhỏ bên trái và chữ đậm,
@@ -14,7 +14,7 @@ import { SIDEBAR_ITEMS } from './navItems';
 export function Sidebar({ className }: { className?: string }) {
   const { user } = useAuth();
   const logout = useLogout();
-  const items = SIDEBAR_ITEMS.filter((item) => !item.adminOnly || user?.role === 'admin');
+  const items = visibleItems(SIDEBAR_ITEMS, user);
 
   return (
     <aside

@@ -1,5 +1,5 @@
 import type { Quality } from '@/types/api';
-import { DEFAULT_SETTINGS } from '@/types/user';
+import { DEFAULT_SETTINGS, FEATURES } from '@/types/user';
 import { DEFAULT_WORD_STATE, type Topic, type UserWordState, type Word } from '@/types/word';
 import { addDays, addMinutes, endOfDay, startOfDay } from '@/utils/dates';
 import { createRng, type Rng } from '@/utils/random';
@@ -9,7 +9,7 @@ import topicsData from './data/topics.json';
 import wordsData from './data/words.json';
 import type { MockDb, MockReviewLog, MockUserRecord } from './types';
 
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 
 /** SHA-256 của "123456", mật khẩu của hai tài khoản mẫu. */
 const SAMPLE_PASSWORD_HASH = '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92';
@@ -112,6 +112,9 @@ function simulateHistory(userId: string, words: Word[], now: Date) {
   return { states, reviews };
 }
 
+/** Nhóm hệ thống "Đầy đủ", nhóm mặc định của người đăng ký mới. */
+export const DEFAULT_GROUP = { id: 'g_full', name: 'Đầy đủ' };
+
 /** Tạo dữ liệu gốc. Lịch sử mẫu tính tương đối theo `now`. */
 export function buildSeed(now: Date): MockDb {
   const topics = topicsData as Topic[];
@@ -122,6 +125,8 @@ export function buildSeed(now: Date): MockDb {
     email: 'user@example.com',
     display_name: 'Minh Anh',
     role: 'user',
+    features: [...FEATURES],
+    group: DEFAULT_GROUP,
     created_at: addDays(now, -45).toISOString(),
     settings: { ...DEFAULT_SETTINGS, daily_goal: 10, level: 'N5' },
     password_hash: SAMPLE_PASSWORD_HASH,
@@ -131,6 +136,8 @@ export function buildSeed(now: Date): MockDb {
     email: 'admin@example.com',
     display_name: 'Quản trị viên',
     role: 'admin',
+    features: [...FEATURES],
+    group: null,
     created_at: addDays(now, -60).toISOString(),
     settings: { ...DEFAULT_SETTINGS },
     password_hash: SAMPLE_PASSWORD_HASH,

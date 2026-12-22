@@ -20,6 +20,7 @@ import { prisma } from '../src/db/prisma.ts';
 import type { Word } from '../src/domain/types.ts';
 import { changeStatus } from '../src/modules/examAdmin/service.ts';
 import { importExam } from '../src/modules/examAdmin/importExport.ts';
+import { userSearchText } from '../src/modules/auth/service.ts';
 import { hashPassword } from '../src/utils/password.ts';
 import { loadSampleExam, seedMondaiTypes } from './exams.ts';
 import { seedKanji } from './kanji.ts';
@@ -130,13 +131,17 @@ async function seedSampleAccounts(words: Word[]) {
   const now = new Date();
   const passwordHash = await hashPassword(SAMPLE_PASSWORD);
 
+  const group = await prisma.permissionGroup.findFirstOrThrow({ where: { isDefault: true } });
+
   const user = await prisma.user.upsert({
     where: { email: 'user@example.com' },
     create: {
       email: 'user@example.com',
       passwordHash,
       displayName: 'Minh Anh',
+      searchText: userSearchText('Minh Anh', 'user@example.com'),
       role: 'user',
+      groupId: group.id,
       dailyGoal: 10,
       level: 'N5',
       createdAt: addDays(now, -45, TZ),
@@ -149,6 +154,7 @@ async function seedSampleAccounts(words: Word[]) {
       email: 'admin@example.com',
       passwordHash,
       displayName: 'Quản trị viên',
+      searchText: userSearchText('Quản trị viên', 'admin@example.com'),
       role: 'admin',
       createdAt: addDays(now, -60, TZ),
     },
@@ -194,6 +200,9 @@ async function seedSampleAccounts(words: Word[]) {
       })),
     }),
   ]);
+
+  const lastLog = logs.reduce<Date | null>((max, l) => (!max || l.reviewedAt > max ? l.reviewedAt : max), null);
+  await prisma.user.update({ where: { id: user.id }, data: { lastStudiedAt: lastLog } });
 
   const studyDays = new Set(logs.map((l) => toDateKey(l.reviewedAt, TZ))).size;
   console.log(

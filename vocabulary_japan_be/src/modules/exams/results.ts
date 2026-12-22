@@ -88,6 +88,46 @@ export async function getAttemptResult(userId: string, attemptId: string, now = 
   };
 }
 
+/** Số thẻ "Làm tiếp" tối đa ở trang Hôm nay. */
+const MAX_OPEN_ATTEMPTS = 3;
+
+/**
+ * GET /attempts/in-progress: các lượt làm dở mới nhất (BR-229). Nộp trước những phần đã hết giờ, để
+ * lượt đã xong không còn hiện là đang dở.
+ */
+export async function listOpenAttempts(userId: string, now = new Date()) {
+  const expired = await prisma.attempt.findMany({
+    where: { userId, status: 'in_progress', sections: { some: { submittedAt: null, deadlineAt: { lte: now } } } },
+    select: { id: true },
+  });
+  for (const { id } of expired) await freshAttempt(userId, id, now);
+
+  const attempts = await prisma.attempt.findMany({
+    where: { userId, status: 'in_progress' },
+    orderBy: [{ startedAt: 'desc' }, { id: 'desc' }],
+    take: MAX_OPEN_ATTEMPTS,
+    include: {
+      exam: { select: { title: true } },
+      mondaiType: { select: { nameVi: true } },
+      sections: { select: { section: { select: { title: true } } } },
+    },
+  });
+  const label = (a: (typeof attempts)[number]) => {
+    const section = a.sections[0]?.section.title ?? 'Một phần thi';
+    if (a.scopeType === 'exam') return 'Cả đề';
+    if (a.scopeType === 'wrong') return 'Làm lại câu sai';
+    if (a.scopeType === 'by_type') return `Luyện theo dạng: ${a.mondaiType?.nameVi ?? ''}`.trim();
+    return section;
+  };
+  return attempts.map((a) => ({
+    attempt_id: a.id,
+    mode: a.mode,
+    exam_title: a.exam?.title ?? null,
+    scope_label: label(a),
+    started_at: a.startedAt.toISOString(),
+  }));
+}
+
 /** Lượt làm của một người với một đề (FR-RES-09): đã nộp và đang làm dở, mới nhất trước. */
 export async function listExamAttempts(userId: string, examId: string) {
   const exam = await prisma.exam.findUnique({ where: { id: examId }, select: { id: true } });

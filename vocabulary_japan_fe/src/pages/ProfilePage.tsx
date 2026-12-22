@@ -28,6 +28,7 @@ export default function ProfilePage() {
             <span className="break-all">{user.email}</span>
             <span aria-hidden="true"> · </span>
             Tham gia từ {joinedFormat.format(new Date(user.created_at))}
+            {user.group && <span className="block">Nhóm quyền: {user.group.name}</span>}
           </>
         }
       />

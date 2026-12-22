@@ -17,7 +17,7 @@ meRouter.put('/me/settings', async (req, res) => {
 
 meRouter.put('/me/profile', async (req, res) => {
   const { display_name } = profileSchema.parse(req.body);
-  res.json({ user: toUserJson(await updateProfile(currentUser(req).user.id, display_name)) });
+  res.json({ user: toUserJson(await updateProfile(currentUser(req).user, display_name)) });
 });
 
 meRouter.put('/me/password', async (req, res) => {

@@ -1,5 +1,6 @@
 import { prisma } from '../../db/prisma.ts';
 import type { AttemptMode, Prisma } from '../../generated/prisma/client.ts';
+import { touchLastStudied } from '../../utils/lastStudied.ts';
 import { ApiError } from '../../utils/ApiError.ts';
 import {
   loadSections,
@@ -77,11 +78,13 @@ async function closeSection(
 }
 
 /** Mọi phần đã nộp → lượt làm hoàn tất, đếm điểm. */
-async function completeIfDone(tx: Tx, attemptId: string, at: Date) {
+async function completeIfDone(tx: Tx, attempt: { id: string; userId: string }, at: Date) {
+  const attemptId = attempt.id;
   const open = await tx.attemptSection.count({ where: { attemptId, submittedAt: null } });
   if (open > 0) return false;
   await tx.attempt.updateMany({ where: { id: attemptId, status: 'in_progress' }, data: { status: 'submitted', submittedAt: at } });
   await recountAttempt(tx, attemptId);
+  await touchLastStudied(tx, attempt.userId, at);
   return true;
 }
 
@@ -93,7 +96,7 @@ async function finalizeExpired(attempt: AttemptWithParts, now: Date) {
   await prisma.$transaction(async (tx) => {
     for (const section of expired) await closeSection(tx, attempt, section.sectionId, section.deadlineAt!);
     const last = expired.reduce((max, s) => (s.deadlineAt! > max ? s.deadlineAt! : max), expired[0]!.deadlineAt!);
-    await completeIfDone(tx, attempt.id, last);
+    await completeIfDone(tx, attempt, last);
   });
   return true;
 }
@@ -339,7 +342,7 @@ export async function submitSection(userId: string, attemptId: string, sectionId
 
   const done = await prisma.$transaction(async (tx) => {
     if (!(await closeSection(tx, attempt, sectionId, now))) throw alreadySubmitted();
-    return completeIfDone(tx, attempt.id, now);
+    return completeIfDone(tx, attempt, now);
   });
   const next = attempt.sections.find((s) => s.position > part.position && !s.submittedAt);
   return { attempt_status: done ? 'submitted' : 'in_progress', next_section_id: done ? null : (next?.sectionId ?? null) };
@@ -354,7 +357,7 @@ export async function finishAttempt(userId: string, attemptId: string, now = new
   if (attempt.status !== 'in_progress') throw alreadySubmitted();
   await prisma.$transaction(async (tx) => {
     for (const part of attempt.sections) if (!part.submittedAt) await closeSection(tx, attempt, part.sectionId, now);
-    await completeIfDone(tx, attempt.id, now);
+    await completeIfDone(tx, attempt, now);
   });
   return { attempt_status: 'submitted' as const };
 }

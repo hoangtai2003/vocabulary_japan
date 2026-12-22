@@ -1,11 +1,13 @@
 import { NavLink, useLocation } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/utils/cn';
 import { DueBadge } from './DueBadge';
-import { BOTTOM_ITEMS, MORE_PATHS, NAV_MORE } from './navItems';
+import { BOTTOM_ITEMS, MORE_PATHS, NAV_MORE, visibleItems } from './navItems';
 
-/** Thanh điều hướng dưới cho điện thoại: 5 mục, mục đang chọn có gạch son phía trên. */
+/** Thanh điều hướng dưới cho điện thoại: tối đa 5 mục (mục không có quyền thì bỏ, luôn có Thêm), mục đang chọn có gạch son phía trên. */
 export function BottomNav({ className }: { className?: string }) {
   const { pathname } = useLocation();
+  const items = visibleItems(BOTTOM_ITEMS, useAuth().user);
   const inMore = MORE_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
   return (
@@ -16,8 +18,8 @@ export function BottomNav({ className }: { className?: string }) {
         className,
       )}
     >
-      <ul className="mx-auto grid h-16 max-w-lg grid-cols-5">
-        {BOTTOM_ITEMS.map((item) => (
+      <ul className="mx-auto grid h-16 max-w-lg auto-cols-fr grid-flow-col">
+        {items.map((item) => (
           <li key={item.to} className="flex">
             <NavLink
               to={item.to}

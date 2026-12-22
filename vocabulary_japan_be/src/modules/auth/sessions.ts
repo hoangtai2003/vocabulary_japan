@@ -24,13 +24,16 @@ export async function createSession(userId: string, now = new Date()) {
   return { token, expiresAt };
 }
 
-/** Tìm phiên còn hạn theo token gốc trong cookie; trả về kèm người dùng, hoặc null. */
+/**
+ * Tìm phiên còn hạn theo token gốc trong cookie; trả về kèm người dùng và nhóm quyền, hoặc null.
+ * Tài khoản bị khóa thì không phiên nào còn dùng được, kể cả phiên vừa tạo đúng lúc admin bấm khóa.
+ */
 export async function findValidSession(token: string, now = new Date()) {
   const session = await prisma.session.findUnique({
     where: { id: hashToken(token) },
-    include: { user: true },
+    include: { user: { include: { group: true } } },
   });
-  if (!session || session.expiresAt <= now) return null;
+  if (!session || session.expiresAt <= now || session.user.status === 'locked') return null;
   return session;
 }
 

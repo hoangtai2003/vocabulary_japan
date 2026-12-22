@@ -4,9 +4,10 @@ import { cn } from '@/utils/cn';
 const TABS = [
   { to: '/quan-tri', label: 'Kho từ vựng', end: true },
   { to: '/quan-tri/de-thi', label: 'Đề thi', end: false },
+  { to: '/quan-tri/nguoi-dung', label: 'Người dùng', end: false },
 ];
 
-/** Hai khu vực của trang Quản trị: kho từ vựng và đề thi (SRS 2.0). */
+/** Ba khu vực của trang Quản trị: kho từ vựng, đề thi và người dùng. */
 export function AdminTabs() {
   return (
     <nav aria-label="Khu vực quản trị" className="-mt-2 mb-5 flex gap-1 border-b border-rule">
