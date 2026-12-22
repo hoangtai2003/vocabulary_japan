@@ -8,6 +8,7 @@ import {
 } from 'msw';
 import type { ErrorCode } from '@/types/api';
 import { getSessionUserId, readDb } from '../db';
+import type { Feature } from '@/types/user';
 import type { MockDb, MockUserRecord } from '../types';
 
 /** Lỗi HTTP ném từ handler, được bọc thành body { error } theo hợp đồng. */
@@ -108,6 +109,19 @@ export function requireUser(db: MockDb = readDb()): MockUserRecord {
 export function requireAdmin(db: MockDb = readDb()): MockUserRecord {
   const user = requireUser(db);
   if (user.role !== 'admin') throw errors.forbidden();
+  return user;
+}
+
+/** Người dùng hiện tại, phải có quyền dùng tính năng (phụ lục L); thiếu thì ném 403 FEATURE_DISABLED. */
+export function requireFeature(feature: Feature, db: MockDb = readDb()): MockUserRecord {
+  const user = requireUser(db);
+  if (!user.features.includes(feature)) {
+    throw new MockHttpError(
+      403,
+      'FEATURE_DISABLED',
+      'Tài khoản của bạn chưa được dùng tính năng này. Liên hệ quản trị viên nếu cần.',
+    );
+  }
   return user;
 }
 

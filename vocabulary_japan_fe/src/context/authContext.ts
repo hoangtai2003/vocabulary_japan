@@ -14,6 +14,8 @@ export interface AuthContextValue {
   status: AuthStatus;
   error: Error | null;
   retry: () => void;
+  /** Tải lại người dùng (vai trò, quyền) trong nền; bỏ qua nếu vừa tải xong. */
+  refresh: () => void;
   login: (body: LoginRequest) => Promise<User>;
   register: (body: RegisterRequest) => Promise<User>;
   /** Gọi /auth/logout và xóa toàn bộ cache. Điều hướng về /dang-nhap do nơi gọi đảm nhận. */

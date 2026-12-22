@@ -1,10 +1,16 @@
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 
-/** Skeleton đúng hình bảng từ vựng quản trị. */
-export function AdminTableSkeleton({ rows = 10 }: { rows?: number }) {
+/** Skeleton đúng hình các bảng quản trị. */
+export function AdminTableSkeleton({
+  rows = 10,
+  label = 'Đang tải bảng từ vựng',
+}: {
+  rows?: number;
+  label?: string;
+}) {
   return (
     <SkeletonGroup
-      label="Đang tải bảng từ vựng"
+      label={label}
       className="overflow-hidden rounded-[var(--radius-card)] border border-rule bg-surface"
     >
       <div className="flex gap-6 border-b border-rule bg-paper px-4 py-3">

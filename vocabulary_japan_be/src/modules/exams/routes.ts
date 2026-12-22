@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { currentUser, requireAuth } from '../../middleware/requireAuth.ts';
+import { requireFeature } from '../../middleware/requireFeature.ts';
 import { readUpload } from '../examAdmin/uploads.ts';
+import { attemptAccess, uploadAccess } from './access.ts';
 import {
   finishAttempt,
   getAttemptState,
@@ -11,7 +13,7 @@ import {
   submitSection,
 } from './attempts.ts';
 import { getExamStats, listPracticeTypes, listWrongQuestions, startByType, startWrongReview } from './practice.ts';
-import { getAttemptResult, listExamAttempts } from './results.ts';
+import { getAttemptResult, listExamAttempts, listOpenAttempts } from './results.ts';
 import {
   answerSchema,
   byTypeSchema,
@@ -29,6 +31,7 @@ import { getPublishedExam, listPublishedExams } from './service.ts';
 export const examsRouter = Router();
 
 examsRouter.use(['/exams', '/attempts', '/practice', '/stats/exams', '/uploads'], requireAuth);
+examsRouter.use(['/exams', '/practice', '/stats/exams'], requireFeature('exams'));
 
 const userId = (req: Express.Request) => currentUser(req).user.id;
 
@@ -48,6 +51,13 @@ examsRouter.get('/exams/:id/attempts', async (req, res) => {
 examsRouter.post('/exams/:id/attempts', async (req, res) => {
   res.status(201).json(await startExamAttempt(userId(req), req.params.id, startAttemptSchema.parse(req.body)));
 });
+
+// Luôn mở và đứng trước /attempts/:id: người mất quyền vẫn tìm lại được lượt đang dở (BR-229).
+examsRouter.get('/attempts/in-progress', async (req, res) => {
+  res.json(await listOpenAttempts(userId(req)));
+});
+
+examsRouter.use('/attempts/:id', attemptAccess);
 
 examsRouter.get('/attempts/:id', async (req, res) => {
   res.json(await getAttemptState(userId(req), req.params.id));
@@ -100,7 +110,7 @@ examsRouter.get('/stats/exams', async (req, res) => {
 });
 
 /** Ảnh của bài đọc (DR-EX-08): cần đăng nhập, trình duyệt được cache riêng 1 ngày. */
-examsRouter.get('/uploads/:id', async (req, res) => {
+examsRouter.get('/uploads/:id', uploadAccess, async (req, res) => {
   const file = await readUpload(req.params.id);
   res.set('Cache-Control', 'private, max-age=86400').type(file.contentType).send(file.data);
 });

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { buttonClasses } from '@/components/ui/buttonStyles';
 import { Seal } from '@/components/ui/Seal';
+import { useFeatures } from '@/hooks/useFeatures';
 import type { Quality } from '@/types/api';
 import { GRADE_OPTIONS, type GradeKey } from '@/utils/grades';
 import type { SessionKind } from '@/stores/sessionStore';
@@ -20,6 +21,7 @@ export function SessionSummary({
   kind: SessionKind;
   firstGrades: Record<string, Quality>;
 }) {
+  const { can } = useFeatures();
   const grades = Object.values(firstGrades);
   const total = grades.length;
   const counts = GRADE_OPTIONS.map((option) => ({
@@ -86,16 +88,18 @@ export function SessionSummary({
             <Link to="/" className={buttonClasses({ size: 'lg', className: 'sm:flex-1' })}>
               Về Hôm nay
             </Link>
-            <Link
-              to="/quiz"
-              className={buttonClasses({
-                variant: 'secondary',
-                size: 'lg',
-                className: 'sm:flex-1',
-              })}
-            >
-              Làm quiz
-            </Link>
+            {can('quiz') && (
+              <Link
+                to="/quiz"
+                className={buttonClasses({
+                  variant: 'secondary',
+                  size: 'lg',
+                  className: 'sm:flex-1',
+                })}
+              >
+                Làm quiz
+              </Link>
+            )}
           </>
         )}
       </div>

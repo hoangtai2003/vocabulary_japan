@@ -1,3 +1,4 @@
+import type { AdminUsersQuery } from '@/types/adminUsers';
 import type { AdminWordsQuery, WordsQuery } from '@/types/api';
 import type { ExamStatus } from '@/types/exam';
 import type { JlptLevel } from '@/types/word';
@@ -15,7 +16,6 @@ export const queryKeys = {
     today: ['words', 'today'] as const,
     lists: ['words', 'list'] as const,
     list: (filters: Omit<WordsQuery, 'page'>) => ['words', 'list', filters] as const,
-    levelCount: (level: JlptLevel) => ['words', 'level-count', level] as const,
     details: ['words', 'detail'] as const,
     detail: (id: string) => ['words', 'detail', id] as const,
   },
@@ -46,6 +46,7 @@ export const queryKeys = {
   },
   attempts: {
     all: ['attempts'] as const,
+    open: ['attempts', 'open'] as const,
     state: (attemptId: string) => ['attempts', 'state', attemptId] as const,
     result: (attemptId: string) => ['attempts', 'result', attemptId] as const,
   },
@@ -59,6 +60,17 @@ export const queryKeys = {
       list: (filter: { level?: JlptLevel; status?: ExamStatus }) => ['admin', 'exams', 'list', filter] as const,
       detail: (examId: string) => ['admin', 'exams', 'detail', examId] as const,
       history: (questionId: string) => ['admin', 'exams', 'history', questionId] as const,
+    },
+    users: {
+      all: ['admin', 'users'] as const,
+      list: (params: AdminUsersQuery) => ['admin', 'users', 'list', params] as const,
+      detail: (userId: string) => ['admin', 'users', 'detail', userId] as const,
+      audit: (userId: string, page: number) => ['admin', 'users', 'audit', userId, page] as const,
+    },
+    groups: {
+      all: ['admin', 'groups'] as const,
+      list: ['admin', 'groups', 'list'] as const,
+      audit: (page: number) => ['admin', 'groups', 'audit', page] as const,
     },
     mondaiTypes: ['admin', 'mondai-types'] as const,
   },

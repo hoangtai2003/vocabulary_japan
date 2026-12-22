@@ -22,11 +22,13 @@ import { useAttemptState, useInvalidateExamData } from '@/hooks/queries/useExams
 import { useCountdown } from '@/hooks/useCountdown';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useExamRunner, type RunnerItem } from '@/hooks/useExamRunner';
+import { useFeatures } from '@/hooks/useFeatures';
 import { useHotkeys } from '@/hooks/useHotkeys';
 import { useLeaveGuard } from '@/hooks/useLeaveGuard';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { toast } from '@/stores/toastStore';
 import type { AttemptState } from '@/types/exam';
+import FeatureDisabledPage from '@/pages/FeatureDisabledPage';
 import { cn } from '@/utils/cn';
 
 const SPLIT_QUERY = '(min-width: 1024px)';
@@ -37,11 +39,13 @@ const exitPath = (attempt: AttemptState) =>
 
 export default function ExamRunPage() {
   const { attemptId = '' } = useParams();
+  const { can } = useFeatures();
   const query = useAttemptState(attemptId);
   useDocumentTitle('Làm bài');
 
   if (query.isPending) return <FullPageLoader />;
   if (query.isError) {
+    if (isApiError(query.error) && query.error.code === 'FEATURE_DISABLED') return <FeatureDisabledPage />;
     const notFound = isApiError(query.error) && query.error.status === 404;
     return (
       <div className="mx-auto max-w-lg px-4 py-16">
@@ -51,8 +55,8 @@ export default function ExamRunPage() {
             title="Không tìm thấy lượt làm"
             description="Lượt làm này không tồn tại hoặc không phải của bạn."
             action={
-              <Link to="/de-thi" className={buttonClasses()}>
-                Về danh sách đề
+              <Link to={can('exams') ? '/de-thi' : '/'} className={buttonClasses()}>
+                {can('exams') ? 'Về danh sách đề' : 'Về Hôm nay'}
               </Link>
             }
           />
@@ -72,7 +76,7 @@ export default function ExamRunPage() {
           title="Lượt làm này đã bị bỏ"
           description="Bạn đã bắt đầu một lượt mới cho đề này."
           action={
-            <Link to={exitPath(attempt)} className={buttonClasses()}>
+            <Link to={can('exams') ? exitPath(attempt) : '/'} className={buttonClasses()}>
               Quay lại
             </Link>
           }
@@ -88,6 +92,7 @@ function Runner({ attempt, receivedAt, refetch }: { attempt: AttemptState; recei
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const invalidateExams = useInvalidateExamData();
+  const { can } = useFeatures();
   const runner = useExamRunner(attempt, refetch);
   const [navOpen, setNavOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -166,7 +171,8 @@ function Runner({ attempt, receivedAt, refetch }: { attempt: AttemptState; recei
 
   const exit = () => {
     void runner.flushAll();
-    navigate(exitPath(attempt));
+    // Không còn quyền luyện đề thì trang đề đã đóng: về Hôm nay, nơi có thẻ Làm tiếp.
+    navigate(can('exams') ? exitPath(attempt) : '/');
   };
 
   // ---------- Phím tắt (FR-RUN-13) ----------

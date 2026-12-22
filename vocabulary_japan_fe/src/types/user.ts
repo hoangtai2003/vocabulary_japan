@@ -8,6 +8,10 @@ export type NewKanjiPerDay = 3 | 5 | 10;
 export type KanjiPromptSetting = 'random' | 'han_viet' | 'meaning';
 export type UserRole = 'user' | 'admin';
 
+/** Tính năng bật, tắt được theo nhóm quyền, theo thứ tự hiển thị (API_CONTRACT.md phụ lục L). */
+export const FEATURES = ['flashcards', 'quiz', 'exams', 'writing', 'dictionary'] as const;
+export type Feature = (typeof FEATURES)[number];
+
 export interface UserSettings {
   /** Số từ mới mỗi ngày */
   daily_goal: DailyGoal;
@@ -24,6 +28,10 @@ export interface User {
   display_name: string;
   role: UserRole;
   created_at: string;
+  /** Admin có đủ mọi quyền. */
+  features: Feature[];
+  /** null với admin. */
+  group: { id: string; name: string } | null;
   settings: UserSettings;
 }
 

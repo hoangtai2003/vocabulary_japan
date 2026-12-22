@@ -16,6 +16,8 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { useAttemptResult } from '@/hooks/queries/useExams';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useFeatures } from '@/hooks/useFeatures';
+import FeatureDisabledPage from '@/pages/FeatureDisabledPage';
 import type { AttemptResult, ResultMondai, ResultQuestion } from '@/types/exam';
 import { cn } from '@/utils/cn';
 import { formatDateTime, formatDuration, MODE_LABELS } from '@/utils/examFormat';
@@ -172,6 +174,7 @@ export default function ExamResultPage() {
   const { attemptId = '' } = useParams();
   const result = useAttemptResult(attemptId);
   const [filter, setFilter] = useState<Filter>('all');
+  const canExams = useFeatures().can('exams');
   useDocumentTitle('Kết quả');
 
   if (result.isPending) {
@@ -184,6 +187,7 @@ export default function ExamResultPage() {
     );
   }
   if (result.isError) {
+    if (isApiError(result.error) && result.error.code === 'FEATURE_DISABLED') return <FeatureDisabledPage />;
     const code = isApiError(result.error) ? result.error.status : 0;
     if (code === 404 || code === 400) {
       return (
@@ -192,8 +196,8 @@ export default function ExamResultPage() {
           title={code === 400 ? 'Lượt làm chưa nộp' : 'Không tìm thấy kết quả'}
           description={code === 400 ? 'Nộp bài xong mới xem được kết quả.' : 'Lượt làm này không tồn tại hoặc không phải của bạn.'}
           action={
-            <Link to={code === 400 ? `/de-thi/lam/${attemptId}` : '/de-thi'} className={buttonClasses()}>
-              {code === 400 ? 'Quay lại làm bài' : 'Về danh sách đề'}
+            <Link to={code === 400 ? `/de-thi/lam/${attemptId}` : canExams ? '/de-thi' : '/'} className={buttonClasses()}>
+              {code === 400 ? 'Quay lại làm bài' : canExams ? 'Về danh sách đề' : 'Về Hôm nay'}
             </Link>
           }
         />
@@ -213,8 +217,8 @@ export default function ExamResultPage() {
         title={r.exam?.title ?? MODE_LABELS[r.mode]}
         description={`${MODE_LABELS[r.mode]} · nộp ${formatDateTime(r.submitted_at)}`}
         actions={
-          <Link to={backTo} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
-            {r.exam ? 'Về trang đề' : 'Quay lại'}
+          <Link to={canExams ? backTo : '/'} className={buttonClasses({ variant: 'secondary', size: 'sm' })}>
+            {!canExams ? 'Về Hôm nay' : r.exam ? 'Về trang đề' : 'Quay lại'}
           </Link>
         }
       />

@@ -1,7 +1,7 @@
 import { ChevronRight, LogOut } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageHeader } from '@/components/layout/PageHeader';
-import { MORE_ITEMS } from '@/components/layout/navItems';
+import { MORE_ITEMS, visibleItems } from '@/components/layout/navItems';
 import { useAuth } from '@/hooks/useAuth';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useLogout } from '@/hooks/useLogout';
@@ -11,7 +11,7 @@ export default function MorePage() {
   useDocumentTitle('Thêm');
   const { user } = useAuth();
   const logout = useLogout();
-  const items = MORE_ITEMS.filter((item) => !item.adminOnly || user?.role === 'admin');
+  const items = visibleItems(MORE_ITEMS, user);
   const rowClass =
     'flex h-14 w-full items-center gap-4 px-1 text-left text-base hover:bg-ink/5 rounded-[var(--radius-control)]';
 

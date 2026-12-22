@@ -1,5 +1,5 @@
 import type { JlptLevel } from '../domain/types.ts';
-import type { User } from '../generated/prisma/client.ts';
+import { featuresOf, type Feature, type UserWithGroup } from '../utils/features.ts';
 
 /** User trong hợp đồng API. Không bao giờ có password_hash. */
 export interface UserJson {
@@ -8,6 +8,9 @@ export interface UserJson {
   display_name: string;
   role: 'user' | 'admin';
   created_at: string;
+  /** Tính năng được dùng: admin đủ mọi quyền, học viên theo nhóm. */
+  features: Feature[];
+  group: { id: string; name: string } | null;
   settings: {
     daily_goal: number;
     level: JlptLevel;
@@ -18,13 +21,15 @@ export interface UserJson {
 }
 
 /** Model Prisma (camelCase) → User của hợp đồng (snake_case). Chọn từng trường, không trả thẳng object Prisma. */
-export function toUserJson(user: User): UserJson {
+export function toUserJson(user: UserWithGroup): UserJson {
   return {
     id: user.id,
     email: user.email,
     display_name: user.displayName,
     role: user.role,
     created_at: user.createdAt.toISOString(),
+    features: featuresOf(user),
+    group: user.group ? { id: user.group.id, name: user.group.name } : null,
     settings: {
       daily_goal: user.dailyGoal,
       level: user.level,

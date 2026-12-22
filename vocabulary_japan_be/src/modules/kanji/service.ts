@@ -6,6 +6,7 @@ import { applyGrade } from '../../domain/srs.ts';
 import type { Prisma, User } from '../../generated/prisma/client.ts';
 import { toKanjiCard } from '../../serializers/kanji.ts';
 import { toSrsState } from '../../serializers/word.ts';
+import { touchLastStudied } from '../../utils/lastStudied.ts';
 import { ApiError } from '../../utils/ApiError.ts';
 
 /** Số chữ đến hạn tối đa trả về trong một phiên. */
@@ -147,6 +148,7 @@ export async function reviewKanji(
         localDate: toDateKey(now, tz),
       },
     });
+    await touchLastStudied(tx, userId, now);
     return { kanji: toKanjiCard(kanji, state), grade: { ...grade, quality } };
   });
 }

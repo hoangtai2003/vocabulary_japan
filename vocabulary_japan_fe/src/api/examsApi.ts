@@ -7,6 +7,7 @@ import type {
   ExamDetail,
   ExamListItem,
   ExamStats,
+  OpenAttempt,
   FromExplanationResponse,
   PracticeType,
   SaveAnswerRequest,
@@ -34,6 +35,8 @@ export const examsApi = {
 
   startAttempt: (examId: string, body: StartAttemptRequest) =>
     apiClient.post<AttemptIdResponse>(`/exams/${id(examId)}/attempts`, body),
+
+  openAttempts: (signal?: AbortSignal) => apiClient.get<OpenAttempt[]>('/attempts/in-progress', undefined, signal),
 
   attempt: (attemptId: string, signal?: AbortSignal) =>
     apiClient.get<AttemptState>(`/attempts/${id(attemptId)}`, undefined, signal),

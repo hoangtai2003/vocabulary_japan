@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { Outlet, useLocation, useMatches, useNavigation } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/utils/cn';
 import { Brand } from './Brand';
 import { BottomNav } from './BottomNav';
@@ -17,6 +19,9 @@ export interface RouteHandle {
 export function AppLayout() {
   const location = useLocation();
   const navigation = useNavigation();
+  const { refresh } = useAuth();
+  // Quản trị viên có thể vừa đổi nhóm quyền: mỗi lần chuyển trang thì làm mới menu.
+  useEffect(() => refresh(), [location.pathname, refresh]);
   const loadingPage = navigation.state === 'loading';
   const wide = useMatches().some((match) => (match.handle as RouteHandle | undefined)?.wide);
 

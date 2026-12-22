@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { isApiError } from '@/api/client';
 import { Button } from '@/components/ui/Button';
 import { useAddWordToReviews } from '@/hooks/queries/useExams';
+import { useFeatures } from '@/hooks/useFeatures';
 import { toast } from '@/stores/toastStore';
 import type { AnswerKind, Explanation, LearnerVocabItem, VocabItem } from '@/types/exam';
 import { formatStarOrder } from '@/utils/exam';
@@ -81,6 +82,9 @@ export function ExplanationView({
 }: ExplanationViewProps) {
   const answer =
     e.answer.trim() || (correctOption ? `${correctOption} ${options[correctOption - 1] ?? ''}` : '');
+  const { can } = useFeatures();
+  // Cần cả hai quyền (BR-231). Trang xem trước của quản trị viên luôn đủ quyền.
+  const canAddToReviews = can('exams') && can('flashcards');
   // Số mục cố định 1–6 như bản chữa đề, kể cả khi bỏ qua mục trống.
   const parts: { index: number; title: string; body: ReactNode }[] = [];
 
@@ -152,7 +156,7 @@ export function ExplanationView({
                 </span>
               )}
               <span className="min-w-0 flex-1">{v.meaning}</span>
-              {v.word_id && <VocabButton wordId={v.word_id} inReviews={v.in_reviews ?? false} preview={preview} />}
+              {v.word_id && canAddToReviews && <VocabButton wordId={v.word_id} inReviews={v.in_reviews ?? false} preview={preview} />}
             </li>
           ))}
         </ul>

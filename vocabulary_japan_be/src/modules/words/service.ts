@@ -137,5 +137,14 @@ export async function getToday(user: User, now = new Date()) {
           where: { userId: user.id, wordId: { in: daily.wordIds }, firstLearnedAt: { gte: dayStart, lte: dayEnd } },
         });
 
-  return { date: localDate, goal: daily.goal, level: daily.level, new_words: newWords, learned_today: learnedToday };
+  const levelTotal = await prisma.word.count({ where: { level: daily.level } });
+
+  return {
+    date: localDate,
+    goal: daily.goal,
+    level: daily.level,
+    level_total: levelTotal,
+    new_words: newWords,
+    learned_today: learnedToday,
+  };
 }

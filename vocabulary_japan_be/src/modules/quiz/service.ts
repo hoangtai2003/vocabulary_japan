@@ -3,6 +3,7 @@ import { prisma } from '../../db/prisma.ts';
 import { buildQuestion, gradeQuiz, OPTIONS_PER_QUESTION, pickQuizWords } from '../../domain/quiz.ts';
 import type { QuizQuestion, Word } from '../../domain/types.ts';
 import { toWordJson, toWordWithState } from '../../serializers/word.ts';
+import { touchLastStudied } from '../../utils/lastStudied.ts';
 import { ApiError } from '../../utils/ApiError.ts';
 import type { StartQuizInput, SubmitQuizInput } from './schemas.ts';
 
@@ -63,6 +64,7 @@ export async function submitQuiz(userId: string, input: SubmitQuizInput, now = n
   if (count === 0) {
     throw ApiError.validation({ quiz_id: 'Bài quiz này đã được nộp. Làm bài mới nhé.' }, 'Bài quiz đã được nộp');
   }
+  await touchLastStudied(prisma, userId, now);
 
   const questions = quiz.questions as unknown as QuizQuestion[];
   const words = await prisma.word.findMany({ where: { id: { in: questions.map((q) => q.word_id) } } });

@@ -56,6 +56,8 @@ export async function getOverview(user: User, now = new Date()) {
   return {
     streak_days: streak.current,
     longest_streak: streak.longest,
+    // Kể cả ngày chỉ luyện viết chữ, để lời nhắc giữ chuỗi không báo sai.
+    studied_today: [...activeDays, ...writingDays].some((d) => d.localDate === todayKey),
     total_learned: totalLearned,
     mastered,
     due_today: dueToday,

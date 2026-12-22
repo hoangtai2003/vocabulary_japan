@@ -35,6 +35,7 @@ export function useInvalidateExamData() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.exams.all }),
       queryClient.invalidateQueries({ queryKey: queryKeys.stats.exams }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.attempts.open }),
     ]);
 }
 
@@ -44,6 +45,16 @@ export function useStartAttempt(examId: string) {
   return useMutation({
     mutationFn: (body: StartAttemptRequest) => examsApi.startAttempt(examId, body),
     onSuccess: invalidate,
+  });
+}
+
+/** GET /attempts/in-progress: lượt dở của người không còn quyền luyện đề (BR-229). */
+export function useOpenAttempts() {
+  return useQuery({
+    queryKey: queryKeys.attempts.open,
+    queryFn: ({ signal }) => examsApi.openAttempts(signal),
+    // Phần thi có thể vừa hết giờ: mỗi lần mở trang đều hỏi lại.
+    refetchOnMount: 'always',
   });
 }
 

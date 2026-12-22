@@ -38,7 +38,11 @@ App chạy thật luôn gọi backend. API giả lập chỉ còn dùng trong te
 | 403  | `FORBIDDEN`           | Không đủ quyền (không phải admin)                    |
 | 404  | `NOT_FOUND`           | Không tìm thấy tài nguyên                            |
 | 409  | `EMAIL_TAKEN`         | Email đã được đăng ký                                |
-| 409  | `LAST_ADMIN`          | Quản trị viên duy nhất xóa tài khoản của mình        |
+| 409  | `LAST_ADMIN`          | Xóa, khóa hoặc gỡ quyền quản trị viên cuối còn hoạt động |
+| 403  | `FEATURE_DISABLED`    | Nhóm quyền không có tính năng này. `details: { feature }` (phụ lục L) |
+| 403  | `ACCOUNT_LOCKED`      | Đăng nhập đúng mật khẩu vào tài khoản bị khóa        |
+| 409  | `DEFAULT_GROUP`       | Xóa nhóm quyền mặc định                              |
+| 409  | `SYSTEM_GROUP`        | Bớt quyền hoặc xóa nhóm hệ thống                     |
 | 429  | `RATE_LIMITED`        | Gửi quá nhiều request                                |
 | 500  | `INTERNAL_ERROR`      | Lỗi server                                           |
 
@@ -78,7 +82,7 @@ Không cần đăng nhập. Dùng để kiểm tra server khi deploy (thêm theo
 
 | Method | Đường dẫn             | Body / Query                                                       | Trả về                                                              |
 | ------ | --------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| GET    | `/words/today`        |                                                                    | `{ date, goal, level, new_words: WordWithState[], learned_today: number }` |
+| GET    | `/words/today`        |                                                                    | `{ date, goal, level, level_total, new_words: WordWithState[], learned_today: number }` |
 | GET    | `/words`              | `level, topic, q, favorite, status, page, page_size` (mặc định 20) | Phân trang `WordWithState`                                          |
 | GET    | `/words/:id`          |                                                                    | `WordWithState`                                                     |
 | GET    | `/topics`             |                                                                    | `Topic[]`                                                           |
@@ -131,7 +135,7 @@ interface QuizResult {
 
 | Method | Đường dẫn         | Body / Query            | Trả về                                                                                                        |
 | ------ | ----------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
-| GET    | `/stats/overview` |                         | `{ streak_days, longest_streak, total_learned, mastered, due_today, today: { new_learned, reviewed, goal } }` |
+| GET    | `/stats/overview` |                         | `{ streak_days, longest_streak, studied_today, total_learned, mastered, due_today, today: { new_learned, reviewed, goal } }` |
 | GET    | `/stats/weekly`   | `weeks` (mặc định 8)    | `{ weeks: [{ week_start, new_learned, reviewed }] }`                                                          |
 | GET    | `/stats/calendar` | `from, to` (YYYY-MM-DD) | `{ days: [{ date, count }] }`                                                                                 |
 
@@ -160,6 +164,25 @@ Import với `dry_run: true` chỉ kiểm tra, không ghi. Giao diện gọi dry
 
 > ⏸ **Tạm hoãn (22/10/2026):** ba endpoint xuất/nhập (`/me/export`, `/admin/words/import`, `/admin/words/export`) đã được gỡ khỏi frontend và mock. Prompt backend cũng đã bỏ `/me/export`, nên backend không cài đặt ba endpoint này. Giữ đặc tả ở đây (kèm phụ lục G, H) để làm lại sau.
 
+### Quản trị người dùng và nhóm quyền (chỉ `role: admin`, ngược lại 403)
+
+Kiểu dữ liệu và luật ở phụ lục L.
+
+| Method | Đường dẫn                    | Body / Query                                                        | Trả về                      |
+| ------ | ---------------------------- | ------------------------------------------------------------------- | --------------------------- |
+| GET    | `/admin/users`               | `q, role, group_id, status, sort, order, page, page_size`           | Phân trang `AdminUser`      |
+| PUT    | `/admin/users/group`         | `{ user_ids, group_id }`                                            | `{ changed, skipped }`      |
+| GET    | `/admin/users/:id`           |                                                                     | `AdminUserDetail`           |
+| PUT    | `/admin/users/:id/status`    | `{ status: 'active' \| 'locked', reason? }`                         | `AdminUserDetail`           |
+| PUT    | `/admin/users/:id/role`      | `{ role, confirm_email? }`                                          | `AdminUserDetail`           |
+| GET    | `/admin/users/:id/audit`     | `page, page_size`                                                   | Phân trang `AuditEntry`     |
+| GET    | `/admin/groups`              |                                                                     | `PermissionGroup[]`         |
+| POST   | `/admin/groups`              | `{ name, description, features }`                                   | 201 `PermissionGroup`       |
+| GET    | `/admin/groups/audit`        | `page, page_size`                                                   | Phân trang `AuditEntry`     |
+| PUT    | `/admin/groups/:id`          | `{ name, description, features }`                                   | `PermissionGroup`           |
+| PUT    | `/admin/groups/:id/default`  |                                                                     | `PermissionGroup`           |
+| DELETE | `/admin/groups/:id`          | `{ move_to_group_id? }`                                             | 204                         |
+
 ### Luyện đề JLPT (SRS 2.0)
 
 Kiểu dữ liệu ở phụ lục J; bản TypeScript ở `src/types/exam.ts`. Mọi endpoint cần đăng nhập. Lượt làm của người khác trả 404.
@@ -170,6 +193,7 @@ Kiểu dữ liệu ở phụ lục J; bản TypeScript ở `src/types/exam.ts`. 
 | GET    | `/exams/:id`                                 |                                                                  | `ExamDetail`                             |
 | GET    | `/exams/:id/attempts`                        |                                                                  | `AttemptSummary[]`                       |
 | POST   | `/exams/:id/attempts`                        | `{ mode, scope, discard_in_progress? }`                          | 201 `{ attempt_id }`                     |
+| GET    | `/attempts/in-progress`                      |                                                                  | `OpenAttempt[]` (tối đa 3, phụ lục L)     |
 | GET    | `/attempts/:id`                              |                                                                  | `AttemptState`                           |
 | PUT    | `/attempts/:id/position`                     | `{ question_id }`                                                | 204                                      |
 | POST   | `/attempts/:id/sections/:sectionId/start`    |                                                                  | `AttemptState`                           |
@@ -245,7 +269,7 @@ Những điểm hợp đồng gốc chưa nói rõ. Mock (`src/test/mock/handler
 - `page` bắt đầu từ 1. `page_size` tối đa 100. Giá trị không hợp lệ thì dùng mặc định.
 - Email được trim và chuyển về chữ thường trước khi lưu và so sánh.
 - Sai mật khẩu hiện tại ở `PUT /me/password` và `DELETE /me` trả **400 `VALIDATION_ERROR`** với `fields.current_password` hoặc `fields.password`, **không trả 401**. Lý do: client hiểu 401 ở các endpoint này là phiên hết hạn và sẽ đăng xuất người dùng.
-- `DELETE /me`: hệ thống luôn còn ít nhất một quản trị viên (FR-044). Đúng mật khẩu nhưng người xóa là admin duy nhất thì trả **409 `LAST_ADMIN`**, không xóa gì, `message = "Bạn là quản trị viên duy nhất. Cần có thêm một quản trị viên khác trước khi xóa tài khoản này."`. Kiểm tra mật khẩu trước, rồi mới kiểm tra điều kiện này. Hai admin cùng xóa một lúc thì chỉ một người xóa được.
+- `DELETE /me`: hệ thống luôn còn ít nhất một quản trị viên (FR-044). Đúng mật khẩu nhưng người xóa là admin duy nhất còn hoạt động thì trả **409 `LAST_ADMIN`**, không xóa gì, `message = "Bạn là quản trị viên duy nhất. Cần có thêm một quản trị viên khác trước khi xóa tài khoản này."`. Kiểm tra mật khẩu trước, rồi mới kiểm tra điều kiện này. Hai admin cùng xóa một lúc thì chỉ một người xóa được.
 - Validate theo các schema zod ở `src/schemas/`: tên hiển thị 2–40 ký tự, mật khẩu tối thiểu 6 ký tự, ghi chú tối đa 500 ký tự.
 - `POST /auth/register` đăng nhập luôn (đặt cookie phiên). Cài đặt mặc định của tài khoản mới: `{ daily_goal: 10, level: 'N5', theme: 'system' }`.
 
@@ -258,6 +282,7 @@ Những điểm hợp đồng gốc chưa nói rõ. Mock (`src/test/mock/handler
   - `date` là ngày hiện tại dạng YYYY-MM-DD.
   - Danh sách được chốt cho cả ngày, cùng với `goal` và `level` dùng khi chọn. Đổi `daily_goal` hoặc `level` giữa ngày **chỉ áp dụng từ ngày mai**: hôm nay vẫn trả đúng danh sách, `goal` và `level` đã chốt (có thể khác cài đặt hiện tại). Giao diện hiển thị tiến độ và nhãn cấp độ theo hai giá trị này.
   - `new_words` gồm cả từ đã học hôm nay, với trạng thái mới, để giao diện đánh dấu "đã học".
+  - `level_total` là tổng số từ của cấp độ trong kho, để phân biệt "đã học hết" với "cấp độ chưa có từ".
   - `learned_today` là số từ trong danh sách hôm nay được chấm lần đầu trong hôm nay.
 - `DELETE /admin/words/:id` xóa luôn trạng thái của từ đó ở mọi người dùng.
 - `POST` và `PUT /admin/words`:
@@ -297,6 +322,7 @@ Những điểm hợp đồng gốc chưa nói rõ. Mock (`src/test/mock/handler
 - `/stats/calendar`:
   - `from` và `to` là bắt buộc, tính cả hai đầu, tối đa 366 ngày (theo prompt backend, mục 5.4). Sai định dạng, ngày không có thật hoặc `from` sau `to` thì trả 400.
   - Chỉ trả những ngày có `count > 0`. `count` là tổng số lượt chấm trong ngày.
+- `studied_today`: hôm nay đã có lượt chấm thẻ hoặc chấm chữ viết nào chưa.
 - `today.new_learned` đếm số từ khác nhau, không đếm số lượt.
 - Luyện viết chữ Hán (phụ lục K): mỗi lần chấm một chữ là một lượt. `streak_days`, `longest_streak`, `/stats/weekly` (lượt đầu của chữ vào `new_learned`, còn lại vào `reviewed`) và `/stats/calendar` tính cả lượt viết. `total_learned`, `mastered`, `due_today` và `today` chỉ tính từ vựng.
 
@@ -529,3 +555,80 @@ interface WritingGrade {
 - Xem cách viết rồi thoát, không kiểm tra, thì không ghi gì.
 - `missing`, `reversed`, `misordered` đánh số nét theo chữ mẫu (từ 1); `extra` là vị trí (từ 0) trong `strokes` đã gửi, sau khi bỏ các nét quá ngắn. `misordered` là nét đầu tiên bị lệch thứ tự.
 - **Nguồn nét chữ**: KanjiVG (kanjivg.tagaini.net), CC BY-SA 3.0; giao diện trang Viết chữ phải ghi nguồn.
+
+### L. Phân quyền và quản lý người dùng
+
+Theo "Đặc tả – Quản lý người dùng và phân quyền" (FR-080 đến FR-086), cùng các điểm bổ sung chốt ngày 22/12/2026.
+
+```ts
+type Feature = 'flashcards' | 'quiz' | 'exams' | 'writing' | 'dictionary';
+// User (mọi response có User: đăng nhập, đăng ký, /auth/me, /me/settings, /me/profile) có thêm:
+//   features: Feature[]; group: { id: string; name: string } | null;   // admin: đủ quyền, group = null
+
+interface PermissionGroup {
+  id: string; name: string; description: string; features: Feature[];
+  is_default: boolean; is_system: boolean; member_count: number;
+}
+interface AdminUser {
+  id: string; email: string; display_name: string; role: 'user' | 'admin'; status: 'active' | 'locked';
+  group: { id: string; name: string } | null; created_at: string; last_studied_at: string | null;
+}
+interface AdminUserDetail extends AdminUser {
+  features: Feature[]; lock_reason: string;
+  progress: {
+    streak_days: number; longest_streak: number; total_learned: number; mastered: number;
+    kanji_written: number; exam_attempts: number;
+    last_mock_exam: { exam_title: string; correct: number; total: number; estimated_score: number | null; submitted_at: string } | null;
+  };
+}
+interface AuditEntry {
+  id: string; created_at: string;
+  actor: { name: string; deleted: boolean };   // deleted: người thực hiện đã xóa tài khoản
+  action: 'user.group' | 'user.lock' | 'user.unlock' | 'user.role'
+        | 'group.create' | 'group.update' | 'group.delete' | 'group.default';
+  group_name: string | null;
+  before: Record<string, unknown> | null; after: Record<string, unknown> | null;
+}
+interface OpenAttempt { attempt_id: string; mode: AttemptMode; exam_title: string | null; scope_label: string; started_at: string }
+```
+
+**API nào cần quyền nào** (thiếu → 403 `FEATURE_DISABLED`; admin luôn qua)
+
+| Quyền        | API                                                                                     |
+| ------------ | --------------------------------------------------------------------------------------- |
+| `flashcards` | `/words/today`, `/reviews/*`                                                            |
+| `dictionary` | `/words`, `/words/:id`, `/words/:id/favorite`, `/words/:id/note`                        |
+| `quiz`       | `/quiz/*`                                                                               |
+| `writing`    | `/kanji/*`                                                                              |
+| `exams`      | `/exams/*`, `/practice/*`, `/stats/exams`, `/attempts/:id/*`, `/uploads/:id`           |
+| cả `exams` và `flashcards` | `/reviews/from-explanation`                                              |
+| luôn mở      | `/auth/*`, `/me/*`, `/topics`, `/stats/overview`, `/stats/weekly`, `/stats/calendar`, `/attempts/in-progress` |
+
+- **Thiếu `exams` khi còn lượt dở**: mọi API của lượt đang làm (`/attempts/:id/*`) vẫn mở, kể cả bắt đầu phần tiếp theo. Lượt đã nộp xem được kết quả trong **24 giờ** từ `submitted_at`, sau đó 403. `/uploads/:id` mở khi người học còn lượt như vậy.
+- `GET /attempts/in-progress`: tối đa 3 lượt dở mới nhất. Phần hết giờ được nộp trước khi liệt kê, nên lượt chỉ biến mất khi đã nộp cả lượt.
+- **Nhóm hệ thống** ("Đầy đủ"): luôn có mọi quyền, kể cả quyền thêm sau này; đổi tên và mô tả được. Tắt quyền hoặc xóa → 409 `SYSTEM_GROUP`. Luôn có đúng một nhóm mặc định; xóa nhóm mặc định → 409 `DEFAULT_GROUP`.
+- Tên nhóm 2–40 ký tự, không trùng (không phân biệt hoa thường) → `fields.name`. Mô tả tối đa 200 ký tự.
+- Xóa nhóm còn thành viên mà thiếu `move_to_group_id` → 400 `fields.move_to_group_id`.
+- `PUT /admin/users/group`: 1–100 người. `changed` và `skipped` là `{ id, display_name }[]`; `skipped` có thêm `reason: 'admin' | 'same_group'`. Nhóm không còn → 404, không đổi gì.
+- `PUT …/status`: khóa thì xóa mọi phiên của người đó. Tự khóa mình → 400 `fields.status`, riêng admin cuối → 409 `LAST_ADMIN`. `reason` tối đa 200 ký tự, chỉ admin thấy.
+- `PUT …/role`: cấp admin cần `confirm_email` đúng email người đó (sai → 400 `fields.confirm_email`); tài khoản đang khóa → 400 `fields.role`. Gỡ quyền thì người đó vào nhóm mặc định.
+- Hai admin thao tác lên nhau cùng lúc: chỉ một lệnh thành công, lệnh kia 403 hoặc 409.
+- `GET /admin/users`: `sort` ∈ `created_at | last_studied_at`, mặc định `created_at`; `order` mặc định `desc`; chưa học thì đứng cuối. `q` tìm trong tên và email, không phân biệt hoa thường và dấu.
+- `last_studied_at`: lần gần nhất chấm thẻ, chấm chữ viết, nộp quiz hoặc nộp bài làm đề. Đăng nhập và tra từ không tính.
+- API quản trị người dùng không trả ghi chú, mục yêu thích, mật khẩu hay phiên đăng nhập.
+- Nhật ký mới nhất trước. Người dùng xóa tài khoản thì nhật ký về họ bị xóa theo; nhật ký do họ thực hiện thì giữ tên, `actor.deleted = true`. Script `create-admin` ghi tên "Hệ thống (script)".
+
+**`before` và `after` của nhật ký** (`null` khi không có)
+
+| `action`                     | `before`                             | `after`                              |
+| ---------------------------- | ------------------------------------ | ------------------------------------ |
+| `user.group`                 | `{ group }` (tên nhóm)               | `{ group }`                          |
+| `user.lock`                  | `{ status: 'active' }`               | `{ status: 'locked', reason }`       |
+| `user.unlock`                | `{ status: 'locked', reason }`       | `{ status: 'active' }`               |
+| `user.role`                  | `{ role, group }`                    | `{ role, group }` (admin: group null) |
+| `group.create`               | `null`                               | `{ name, description, features }`    |
+| `group.update`               | `{ name, description, features }`    | `{ name, description, features }`    |
+| `group.delete`               | `{ name, description, features }`    | `{ moved_to, member_count }`         |
+| `group.default`              | `{ group }`                          | `{ group }`                          |
+
+**Phía giao diện**: menu và nút chỉ hiện tính năng có quyền. FE tải lại `/auth/me` khi chuyển trang và khi gặp `FEATURE_DISABLED`. Trang Tiến độ của người thiếu `flashcards` ẩn các ô số từ, thiếu `exams` ẩn phần luyện đề; streak, biểu đồ tuần và lịch luôn hiện đủ. Luật tính streak không đổi.

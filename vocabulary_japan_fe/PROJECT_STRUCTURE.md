@@ -149,3 +149,15 @@ Cột "GĐ" là giai đoạn tạo file (mục 11 của prompt). ✅ = đã có.
 | `src/components/kanji/StrokeOrder.tsx` | Vẽ lại chữ mẫu từng nét |
 | `src/api/kanjiApi.ts`, `src/hooks/queries/useKanji.ts`, `src/types/kanji.ts` | API, hook, kiểu dữ liệu |
 | `src/utils/handwriting.ts` | Chấm chữ viết theo nét (chép đôi với backend) |
+
+## Phân quyền và quản lý người dùng (API_CONTRACT.md phụ lục L)
+
+| File | Vai trò |
+| --- | --- |
+| `src/hooks/useFeatures.ts`, `src/utils/features.ts` | Kiểm tra quyền (`can('quiz')`); tên tính năng và cảnh báo khi nhóm thiếu quyền |
+| `src/components/auth/FeatureRoute.tsx`, `src/pages/FeatureDisabledPage.tsx` | Chặn trang của tính năng không có quyền |
+| `src/components/layout/navItems.ts` | Mỗi mục menu khai báo `feature`; `visibleItems` lọc theo quyền |
+| `src/components/today/` | `TodayStudy` (phần flashcard), `FeatureLinks` (khi không có flashcard), `ResumeCards` (thẻ Làm tiếp) |
+| `src/pages/AdminUsersPage.tsx`, `AdminUserDetailPage.tsx`, `AdminGroupsPage.tsx` | `/quan-tri/nguoi-dung`, `/quan-tri/nguoi-dung/:userId`, `/quan-tri/nguoi-dung/nhom-quyen` |
+| `src/components/adminUsers/` | Bảng người dùng, hộp thoại (đổi nhóm, khóa, vai trò, nhóm), nhật ký |
+| `src/api/adminUsersApi.ts`, `src/hooks/queries/useAdminUsers.ts`, `src/types/adminUsers.ts` | API, hook, kiểu dữ liệu |

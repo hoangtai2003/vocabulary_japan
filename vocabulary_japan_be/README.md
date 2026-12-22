@@ -41,7 +41,7 @@ Lịch sử mẫu tính theo ngày chạy seed. Mỗi lần chạy `npm run db:s
 | `npm run db:deploy` | áp dụng migration có sẵn (production) |
 | `npm run db:seed` | thêm từ vựng và dạng mondai còn thiếu; ngoài production thêm đề mẫu số 11 (đã xuất bản), tài khoản và lịch sử mẫu |
 | `npm run db:reset` | xóa sạch DB dev rồi migrate và seed lại |
-| `npm run create-admin -- --email … --password … [--name …]` | tạo hoặc nâng quyền admin (dùng cho production) |
+| `npm run create-admin -- --email … --password … [--name …]` | tạo hoặc nâng quyền admin, mở khóa nếu đang bị khóa (dùng cho production) |
 
 Test chỉ chạy trên DB test (cổng 5433) và từ chối chạy nếu `DATABASE_URL_TEST` trỏ vào DB khác, vì test xóa sạch dữ liệu giữa các lần chạy.
 

@@ -7,6 +7,11 @@ export type ErrorCode =
   | 'NOT_FOUND'
   | 'EMAIL_TAKEN'
   | 'LAST_ADMIN'
+  // Phân quyền (API_CONTRACT.md phụ lục L)
+  | 'FEATURE_DISABLED'
+  | 'ACCOUNT_LOCKED'
+  | 'DEFAULT_GROUP'
+  | 'SYSTEM_GROUP'
   | 'RATE_LIMITED'
   | 'INTERNAL_ERROR'
   // Module luyện đề (SRS 2.0, mục 5.2)

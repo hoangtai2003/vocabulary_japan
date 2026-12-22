@@ -4,6 +4,7 @@ import { toDateKey } from '../../domain/dates.ts';
 import { applyGrade, type Quality } from '../../domain/srs.ts';
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { toSrsState, toWordWithState } from '../../serializers/word.ts';
+import { touchLastStudied } from '../../utils/lastStudied.ts';
 import { ApiError } from '../../utils/ApiError.ts';
 
 /**
@@ -75,6 +76,7 @@ export async function gradeWord(userId: string, wordId: string, quality: Quality
     await tx.reviewLog.create({
       data: { userId, wordId, quality, isNew, reviewedAt: now, localDate: toDateKey(now, tz) },
     });
+    await touchLastStudied(tx, userId, now);
     return { word: toWordWithState(word, userWord) };
   });
 }

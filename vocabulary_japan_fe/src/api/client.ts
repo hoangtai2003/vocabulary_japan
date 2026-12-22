@@ -52,6 +52,19 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler): () => void
   };
 }
 
+// ---------- Xử lý FEATURE_DISABLED ----------
+
+let featureDisabledHandler: () => void = () => {};
+
+/** Server báo tính năng vừa bị tắt: AuthProvider tải lại quyền để menu và trang cập nhật ngay. */
+export function setFeatureDisabledHandler(handler: () => void): () => void {
+  const previous = featureDisabledHandler;
+  featureDisabledHandler = handler;
+  return () => {
+    featureDisabledHandler = previous;
+  };
+}
+
 // ---------- Request ----------
 
 export type QueryParams = Record<string, string | number | boolean | null | undefined>;
@@ -144,6 +157,7 @@ async function send(path: string, options: RequestOptions = {}): Promise<Respons
     if (response.status === 401 && !UNAUTHORIZED_EXEMPT.includes(path)) {
       unauthorizedHandler();
     }
+    if (error.code === 'FEATURE_DISABLED') featureDisabledHandler();
     throw error;
   }
   return response;
