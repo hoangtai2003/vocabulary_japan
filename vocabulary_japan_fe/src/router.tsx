@@ -59,6 +59,12 @@ export const routes: RouteObject[] = [
                 ],
               },
               {
+                element: <FeatureRoute feature="listening" />,
+                children: [
+                  { path: 'luyen-nghe', lazy: page(() => import('./pages/ListeningPage')) },
+                ],
+              },
+              {
                 element: <FeatureRoute feature="quiz" />,
                 children: [
                   { path: 'quiz', lazy: page(() => import('./pages/QuizPage')) },
@@ -118,6 +124,11 @@ export const routes: RouteObject[] = [
                   {
                     path: 'quan-tri/de-thi/:examId',
                     lazy: page(() => import('./pages/AdminExamEditorPage')),
+                    handle: { wide: true } satisfies RouteHandle,
+                  },
+                  {
+                    path: 'quan-tri/am-thanh',
+                    lazy: page(() => import('./pages/AdminAudioPage')),
                     handle: { wide: true } satisfies RouteHandle,
                   },
                   {

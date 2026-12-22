@@ -8,7 +8,7 @@ import {
   toLearnerPassage,
   toLearnerQuestion,
   toSolution,
-  wordsInReviews,
+  loadVocabInfo,
   type AttemptSectionContent,
 } from './content.ts';
 import { gradeAnswers, recountAttempt, updateWrongList } from './grading.ts';
@@ -237,7 +237,7 @@ export async function buildAttemptState(attempt: AttemptWithParts, now: Date) {
   const graded = timed ? [] : attempt.answers.filter((a) => a.isCorrect !== null).map((a) => a.questionId);
   const gradedSet = new Set(graded);
   const gradedQuestions = [...byId.values()].flatMap((s) => s.mondai.flatMap((m) => m.questions)).filter((q) => gradedSet.has(q.id));
-  const inReviews = await wordsInReviews(attempt.userId, gradedQuestions.map((q) => readExplanation(q.explanation)));
+  const vocabInfo = await loadVocabInfo(attempt.userId, gradedQuestions.map((q) => readExplanation(q.explanation)));
 
   const sections = attempt.sections.map((part) => {
     const section = byId.get(part.sectionId)!;
@@ -293,7 +293,7 @@ export async function buildAttemptState(attempt: AttemptWithParts, now: Date) {
     feedback: gradedQuestions.map((q) => ({
       question_id: q.id,
       is_correct: answers.get(q.id)!.isCorrect === true,
-      ...toSolution(q, inReviews),
+      ...toSolution(q, vocabInfo),
     })),
   };
 }
@@ -423,8 +423,8 @@ export async function saveAnswer(userId: string, attemptId: string, questionId: 
 
   let feedback = null;
   if (!timed && outcome.isCorrect !== null) {
-    const inReviews = await wordsInReviews(userId, [readExplanation(question.explanation)]);
-    feedback = { question_id: questionId, is_correct: outcome.isCorrect, ...toSolution(question, inReviews) };
+    const vocabInfo = await loadVocabInfo(userId, [readExplanation(question.explanation)]);
+    feedback = { question_id: questionId, is_correct: outcome.isCorrect, ...toSolution(question, vocabInfo) };
   }
   return {
     answer: { question_id: questionId, choice: outcome.choice, flagged: outcome.flagged, time_spent_ms: outcome.timeSpentMs },

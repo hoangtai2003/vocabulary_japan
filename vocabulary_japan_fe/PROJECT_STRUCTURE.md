@@ -150,6 +150,22 @@ Cột "GĐ" là giai đoạn tạo file (mục 11 của prompt). ✅ = đã có.
 | `src/api/kanjiApi.ts`, `src/hooks/queries/useKanji.ts`, `src/types/kanji.ts` | API, hook, kiểu dữ liệu |
 | `src/utils/handwriting.ts` | Chấm chữ viết theo nét (chép đôi với backend) |
 
+## Âm thanh và luyện nghe (API_CONTRACT.md phụ lục M)
+
+| File | Vai trò |
+|---|---|
+| `src/stores/audioStore.ts` | Một thẻ audio dùng chung cả app: phát, phát chậm 0,75, dừng, trạng thái lỗi; phím nghe lại |
+| `src/components/audio/SpeakButton.tsx` | Nút loa ở thẻ, kho từ, chi tiết từ, lời giải đề, Quản trị. Giữ để nghe chậm |
+| `src/components/audio/AudioCredit.tsx` | Ghi công giọng đọc VOICEVOX (Luyện nghe, Hồ sơ) |
+| `src/pages/ListeningPage.tsx` | Trang `/luyen-nghe`: số từ cần ôn, từ mới, trạng thái rỗng |
+| `src/components/listening/ListeningSession.tsx` | Hàng đợi của phiên, câu sai quay lại một lần, tổng kết |
+| `src/components/listening/ListeningCard.tsx` | Một câu nghe: phát, trả lời, kết quả, gửi lại khi mất mạng |
+| `src/components/listening/DictationForm.tsx` | Ô nghe chép, Gợi ý, Xem đáp án |
+| `src/components/today/ListeningCard.tsx` | Thẻ "Nghe hôm nay" |
+| `src/pages/AdminAudioPage.tsx` | `/quan-tri/am-thanh`: tiến độ, lọc, nghe thử, tạo lại |
+| `src/utils/romaji.ts` | Đổi romaji sang hiragana khi gõ. Chỉ có ở frontend, server chỉ chấm kana |
+| `src/api/{listeningApi,audioAdminApi}.ts`, `src/hooks/queries/{useListening,useAdminAudio}.ts`, `src/types/{listening,audio}.ts` | API, hook, kiểu dữ liệu |
+
 ## Phân quyền và quản lý người dùng (API_CONTRACT.md phụ lục L)
 
 | File | Vai trò |

@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { forwardRef } from 'react';
+import { SpeakButton } from '@/components/audio/SpeakButton';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton, SkeletonGroup } from '@/components/ui/Skeleton';
 import { isApiError } from '@/api/client';
@@ -33,6 +34,7 @@ export function WordDetailBody({ word, topics }: { word: WordWithState; topics: 
             )}
             {word.romaji}
           </p>
+          <SpeakButton url={word.audio_url} word={word.kanji ?? word.kana} withSlow className="-ml-3 mt-1" />
         </div>
         <FavoriteButton word={word} className="border border-rule" />
       </div>

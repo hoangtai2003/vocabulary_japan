@@ -16,6 +16,10 @@ export const settingsSchema = z
       error: 'Số chữ mới mỗi ngày là 3, 5 hoặc 10',
     }),
     kanji_prompt: z.enum(['random', 'han_viet', 'meaning'], { error: 'Kiểu đề không hợp lệ' }),
+    auto_play_audio: z.boolean({ error: 'Giá trị phải là true hoặc false' }),
+    listening_new_per_day: z.union([z.literal(5), z.literal(10), z.literal(20)], {
+      error: 'Số từ nghe mới mỗi ngày là 5, 10 hoặc 20',
+    }),
   })
   .partial()
   .strict();

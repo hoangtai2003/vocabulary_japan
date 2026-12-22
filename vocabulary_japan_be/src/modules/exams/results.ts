@@ -2,7 +2,7 @@ import { prisma } from '../../db/prisma.ts';
 import { scoreSummary } from '../../domain/exam.ts';
 import { ApiError } from '../../utils/ApiError.ts';
 import { freshAttempt, isTimed } from './attempts.ts';
-import { loadSections, pickMondai, toLearnerQuestion, toSolution, wordsInReviews } from './content.ts';
+import { loadSections, pickMondai, toLearnerQuestion, toSolution, loadVocabInfo } from './content.ts';
 import { readExplanation, toPassageJson } from './tree.ts';
 
 /**
@@ -19,7 +19,7 @@ export async function getAttemptResult(userId: string, attemptId: string, now = 
   const snapshot = new Set(attempt.questionIds);
   const answers = new Map(attempt.answers.map((a) => [a.questionId, a]));
   const allQuestions = [...byId.values()].flatMap((s) => s.mondai.flatMap((m) => m.questions)).filter((q) => snapshot.has(q.id));
-  const inReviews = await wordsInReviews(userId, allQuestions.map((q) => readExplanation(q.explanation)));
+  const vocabInfo = await loadVocabInfo(userId, allQuestions.map((q) => readExplanation(q.explanation)));
 
   const sections = attempt.sections.map((part) => {
     const section = byId.get(part.sectionId)!;
@@ -28,7 +28,7 @@ export async function getAttemptResult(userId: string, attemptId: string, now = 
         const answer = answers.get(q.id);
         return {
           ...toLearnerQuestion(q, numbers.get(q.id)!),
-          ...toSolution(q, inReviews),
+          ...toSolution(q, vocabInfo),
           chosen: answer?.choice ?? null,
           is_correct: answer?.isCorrect === true,
           flagged: answer?.flagged ?? false,

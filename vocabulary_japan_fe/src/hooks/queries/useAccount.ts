@@ -17,6 +17,9 @@ export function useUpdateSettings() {
         void queryClient.invalidateQueries({ queryKey: queryKeys.words.today });
         void queryClient.invalidateQueries({ queryKey: queryKeys.stats.all });
       }
+      if (variables.listening_new_per_day !== undefined) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.listening.today });
+      }
     },
   });
 }

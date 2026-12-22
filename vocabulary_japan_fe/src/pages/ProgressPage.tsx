@@ -29,7 +29,8 @@ export default function ProgressPage() {
   useDocumentTitle('Tiến độ');
   const { can } = useFeatures();
   const canFlashcards = can('flashcards');
-  // Việc học đầu tiên tính vào biểu đồ: chấm thẻ, không có quyền thì viết chữ.
+  // Việc học đầu tiên tính vào biểu đồ: chấm thẻ, không có quyền thì viết chữ. Người chỉ có luyện nghe
+  // mà chưa học gì thì chưa có từ để nghe, nên không có nút.
   const start = canFlashcards ? { to: '/hoc', label: 'Bắt đầu học' } : can('writing') ? { to: '/viet-chu', label: 'Bắt đầu viết' } : null;
   // Chốt "hôm nay" một lần cho cả trang để khoảng ngày của heatmap không đổi giữa các lần render.
   const today = useMemo(() => new Date(), []);
@@ -54,7 +55,7 @@ export default function ProgressPage() {
           retrying={overview.isRefetching}
         />
       ) : (
-        <StatGrid stats={overview.data} showWords={canFlashcards} />
+        <StatGrid stats={overview.data} showWords={canFlashcards} showListening={can('listening')} />
       )}
 
       {neverStudied ? (

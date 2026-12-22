@@ -4,7 +4,7 @@ import type { PermissionGroup, User } from '../generated/prisma/client.ts';
  * Các tính năng admin bật, tắt được cho nhóm quyền (API_CONTRACT.md phụ lục L). Thêm tính năng
  * mới vào đây thì nhóm hệ thống và admin có ngay, các nhóm khác mặc định tắt.
  */
-export const FEATURES = ['flashcards', 'quiz', 'exams', 'writing', 'dictionary'] as const;
+export const FEATURES = ['flashcards', 'quiz', 'exams', 'writing', 'listening', 'dictionary'] as const;
 export type Feature = (typeof FEATURES)[number];
 
 export type UserWithGroup = User & { group: PermissionGroup | null };

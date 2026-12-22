@@ -1,6 +1,7 @@
 import { prisma } from '../../db/prisma.ts';
 import type { Explanation } from '../../domain/exam.ts';
 import type { Prisma } from '../../generated/prisma/client.ts';
+import { audioUrl } from '../../utils/audioUrl.ts';
 import { questionNumbers, readAttachments, readExplanation, type PassageModel, type QuestionModel } from './tree.ts';
 
 /**
@@ -70,29 +71,46 @@ export function pickMondai(section: AttemptSectionContent, questionIds: Set<stri
     .filter((m) => m.questions.length > 0);
 }
 
-/** Từ nào trong lời giải đã có trong lịch ôn của người học (FR-EXP-07: nút "Đã có trong ôn tập"). */
-export async function wordsInReviews(userId: string, explanations: Explanation[]): Promise<Set<string>> {
+/** Thông tin của các từ trong lời giải, theo mã từ. */
+export type VocabInfo = Map<string, { inReviews: boolean; audioUrl: string | null }>;
+
+/**
+ * Từ nào trong lời giải đã có trong lịch ôn của người học (FR-EXP-07: nút "Đã có trong ôn tập"), và
+ * âm thanh của từ (BR-241).
+ */
+export async function loadVocabInfo(userId: string, explanations: Explanation[]): Promise<VocabInfo> {
   const ids = [...new Set(explanations.flatMap((e) => e.vocab.map((v) => v.word_id)).filter((id): id is string => !!id))];
-  if (ids.length === 0) return new Set();
-  const rows = await prisma.userWord.findMany({
-    where: { userId, wordId: { in: ids }, status: { not: 'new' } },
-    select: { wordId: true },
+  if (ids.length === 0) return new Map();
+  const words = await prisma.word.findMany({
+    where: { id: { in: ids } },
+    select: {
+      id: true,
+      audioPath: true,
+      audioStatus: true,
+      userWords: { where: { userId, status: { not: 'new' } }, take: 1, select: { wordId: true } },
+    },
   });
-  return new Set(rows.map((r) => r.wordId));
+  return new Map(words.map((w) => [w.id, { inReviews: w.userWords.length > 0, audioUrl: audioUrl(w) }]));
 }
 
-/** Lời giải gửi cho người học: mục từ vựng kèm in_reviews. */
-export function toLearnerExplanation(value: unknown, inReviews: Set<string>) {
+/** Lời giải gửi cho người học: mục từ vựng kèm in_reviews và audio_url. */
+export function toLearnerExplanation(value: unknown, vocabInfo: VocabInfo) {
   const e = readExplanation(value);
-  return { ...e, vocab: e.vocab.map((v) => ({ ...v, in_reviews: v.word_id ? inReviews.has(v.word_id) : false })) };
+  return {
+    ...e,
+    vocab: e.vocab.map((v) => {
+      const info = v.word_id ? vocabInfo.get(v.word_id) : undefined;
+      return { ...v, in_reviews: info?.inReviews ?? false, audio_url: info?.audioUrl ?? null };
+    }),
+  };
 }
 
 /** Đáp án, lời giải của một câu: chỉ gửi sau khi phần đã nộp, hoặc ngay sau khi trả lời ở chế độ luyện. */
-export function toSolution(q: QuestionModel, inReviews: Set<string>) {
+export function toSolution(q: QuestionModel, vocabInfo: VocabInfo) {
   return {
     correct_option: q.correctOption,
     star_order: q.starOrder,
-    explanation: toLearnerExplanation(q.explanation, inReviews),
+    explanation: toLearnerExplanation(q.explanation, vocabInfo),
     learner_note: q.learnerNote,
   };
 }

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ProgressBar } from '@/components/ui/ProgressBar';
+import { useAuth } from '@/hooks/useAuth';
 import { useGradeWord } from '@/hooks/queries/useReviews';
 import { useTopics } from '@/hooks/queries/useWords';
+import { playAudio } from '@/stores/audioStore';
 import { completedCount, currentPosition, useSessionStore, type SessionKind } from '@/stores/sessionStore';
 import type { Quality } from '@/types/api';
 import type { WordWithState } from '@/types/word';
@@ -40,6 +42,7 @@ export function StudySession({ kind, title, words, note }: StudySessionProps) {
   const showFurigana = useSessionStore((s) => s.showFurigana);
   const toggleFurigana = useSessionStore((s) => s.toggleFurigana);
 
+  const autoPlay = useAuth().user?.settings.auto_play_audio ?? false;
   const grade = useGradeWord();
   const topics = useTopics();
   const [error, setError] = useState<string | null>(null);
@@ -85,6 +88,12 @@ export function StudySession({ kind, title, words, note }: StudySessionProps) {
     } catch {
       if (mounted.current) setError('Chưa lưu được kết quả. Kiểm tra mạng rồi chấm lại thẻ này.');
     }
+  };
+
+  // Phát ngay trong thao tác lật thẻ, vì trình duyệt chặn âm thanh tự phát khác (BR-243).
+  const flip = () => {
+    if (!flipped && autoPlay && current.word.audio_url) playAudio(current.word.audio_url);
+    setFlipped(!flipped);
   };
 
   const topicName = topics.data?.find((t) => t.id === current.word.topic_id)?.name_vi;
@@ -139,7 +148,7 @@ export function StudySession({ kind, title, words, note }: StudySessionProps) {
         key={current.word.id + (current.requeued ? ':lai' : '')}
         word={current.word}
         flipped={flipped}
-        onFlip={() => setFlipped(!flipped)}
+        onFlip={flip}
         onGrade={(q) => void handleGrade(q)}
         showFurigana={showFurigana}
         topicName={topicName}
@@ -151,7 +160,7 @@ export function StudySession({ kind, title, words, note }: StudySessionProps) {
         <p className="text-center text-sm text-ink-muted">Thẻ này quay lại vì bạn chọn "Quên".</p>
       )}
       <p className="hidden text-center text-xs text-ink-muted md:block">
-        Phím tắt: Space lật thẻ · 1 Quên · 2 Khó · 3 Được · 4 Dễ · ← Quên · → Được
+        Phím tắt: Space lật thẻ · 1 Quên · 2 Khó · 3 Được · 4 Dễ · ← Quên · → Được · R nghe
       </p>
     </div>
   );

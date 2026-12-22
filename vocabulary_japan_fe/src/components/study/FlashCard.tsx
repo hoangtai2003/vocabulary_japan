@@ -1,7 +1,9 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
+import { SpeakButton } from '@/components/audio/SpeakButton';
 import { Seal } from '@/components/ui/Seal';
 import { useHotkeys, type HotkeyMap } from '@/hooks/useHotkeys';
 import type { Quality } from '@/types/api';
+import { playAudio, REPLAY_KEY, stopAudio } from '@/stores/audioStore';
 import { WORD_TYPE_LABELS, type WordWithState } from '@/types/word';
 import { cn } from '@/utils/cn';
 import { GRADE_OPTIONS } from '@/utils/grades';
@@ -31,7 +33,7 @@ export interface FlashCardProps {
  * Flashcard ô genkō. Mặt trước: chữ lớn (kanji có furigana, hoặc kana). Mặt sau: cách đọc,
  * nghĩa, loại từ, chủ đề, câu ví dụ.
  *
- * Phím tắt (xem useHotkeys): Space/Enter lật thẻ; sau khi lật, 1–4 hoặc ←/→ chấm điểm.
+ * Phím tắt (xem useHotkeys): Space/Enter lật thẻ; sau khi lật, 1–4 hoặc ←/→ chấm điểm, R nghe lại.
  * Bốn nút chấm chỉ hiện sau khi lật.
  */
 export function FlashCard({
@@ -61,8 +63,13 @@ export function FlashCard({
     }
   }, [word.id, flipped]);
 
+  // Sang thẻ khác hoặc rời phiên thì dừng âm thanh của thẻ này.
+  useEffect(() => stopAudio, []);
+
   const keys: HotkeyMap = { ' ': onFlip, Enter: onFlip };
   if (flipped) {
+    const { audio_url: audioUrl } = word;
+    if (audioUrl) for (const key of REPLAY_KEY) keys[key] = () => playAudio(audioUrl);
     for (const option of GRADE_OPTIONS) {
       for (const key of option.hotkeys) keys[key] = () => onGrade(option.quality);
     }
@@ -133,6 +140,14 @@ export function FlashCard({
               )}
               <span className="text-ink-muted">{word.romaji}</span>
             </div>
+            {/* Ẩn khi chưa lật, để bàn phím không chạm tới nút ở mặt sau. */}
+            <SpeakButton
+              url={word.audio_url}
+              word={glyph}
+              withSlow
+              hotkey="R"
+              className={cn('-my-2', !flipped && 'invisible')}
+            />
             <div>
               <p className="text-xl font-semibold">{mainMeaning}</p>
               {otherMeanings.length > 0 && (

@@ -15,7 +15,7 @@ Các chi tiết đã chốt khi làm frontend nằm ở **Phụ lục** cuối f
 - Một client duy nhất ở `src/api/client.ts`: fetch wrapper, tiền tố `/api`, `credentials: "include"`, header JSON, timeout 15 giây.
 - Response lỗi luôn có dạng `{ error: { code, message, fields? } }`. Client ném `ApiError` có `status`, `code`, `message`, `fields`.
 - Khi nhận 401 ở bất kỳ request nào trừ `/auth/login` và `/auth/me`: xóa cache người dùng và chuyển về `/dang-nhap?next=<trang hiện tại>`.
-- Các module: `authApi`, `wordsApi`, `reviewApi`, `kanjiApi`, `quizApi`, `statsApi`, `meApi`, `adminApi`, và cho module luyện đề (SRS 2.0) `examsApi`, `examAdminApi`. Mỗi hàm có kiểu tham số và kiểu trả về.
+- Các module: `authApi`, `wordsApi`, `reviewApi`, `kanjiApi`, `listeningApi`, `quizApi`, `statsApi`, `meApi`, `adminApi`, `audioAdminApi`, và cho module luyện đề (SRS 2.0) `examsApi`, `examAdminApi`. Mỗi hàm có kiểu tham số và kiểu trả về.
 - Custom hook bọc TanStack Query ở `src/hooks/queries/`. Component không bao giờ gọi fetch hay module API trực tiếp.
 - Query keys tập trung ở `src/api/queryKeys.ts`. Sau khi chấm điểm một thẻ, invalidate `reviews.due`, `words.today` và `stats.*`. Thao tác yêu thích và ghi chú dùng optimistic update.
 
@@ -106,6 +106,18 @@ Mọi endpoint cần đăng nhập. Kiểu dữ liệu và luật ở phụ lụ
 | GET    | `/kanji/due-count`         |                                               | `{ total }`                                   |
 | POST   | `/kanji/:character/review` | `{ strokes, hint_used?, revealed? }`            | `{ kanji: KanjiCard, grade: WritingGrade }`   |
 
+### Âm thanh và luyện nghe
+
+Mọi endpoint cần đăng nhập. Kiểu dữ liệu và luật ở phụ lục M.
+
+| Method | Đường dẫn                 | Body / Query                              | Trả về                                   |
+| ------ | ------------------------- | ----------------------------------------- | ---------------------------------------- |
+| GET    | `/audio/words/:file`      |                                           | File MP3 (hỗ trợ Range, cache 1 năm)     |
+| GET    | `/audio/credit`           |                                           | `{ credit }` (tên giọng phải ghi công)   |
+| GET    | `/listening/today`        |                                           | `ListeningToday`                         |
+| GET    | `/listening/hint/:wordId` |                                           | `{ length, first }`                      |
+| POST   | `/listening/answers`      | `{ word_id, kind, answer, used_hint? }`   | `ListeningResult`                        |
+
 ### Quiz
 
 | Method | Đường dẫn      | Body / Query                                                 | Trả về                                   |
@@ -135,7 +147,7 @@ interface QuizResult {
 
 | Method | Đường dẫn         | Body / Query            | Trả về                                                                                                        |
 | ------ | ----------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------- |
-| GET    | `/stats/overview` |                         | `{ streak_days, longest_streak, studied_today, total_learned, mastered, due_today, today: { new_learned, reviewed, goal } }` |
+| GET    | `/stats/overview` |                         | `{ streak_days, longest_streak, studied_today, total_learned, mastered, due_today, listened, today: { new_learned, reviewed, goal } }` |
 | GET    | `/stats/weekly`   | `weeks` (mặc định 8)    | `{ weeks: [{ week_start, new_learned, reviewed }] }`                                                          |
 | GET    | `/stats/calendar` | `from, to` (YYYY-MM-DD) | `{ days: [{ date, count }] }`                                                                                 |
 
@@ -159,6 +171,14 @@ interface QuizResult {
 | DELETE | `/admin/words/:id`    |                                                                  | 204                                                                 |
 | POST   | `/admin/words/import` ⏸ | `{ format: 'csv' \| 'json', content: string, dry_run: boolean }` | `{ valid_count, created_count, errors: [{ row, field, message }] }` |
 | GET    | `/admin/words/export` ⏸ | `format=csv\|json`                                               | File tải về                                                         |
+
+Âm thanh của từ (phụ lục M):
+
+| Method | Đường dẫn                | Body / Query                                  | Trả về                                          |
+| ------ | ------------------------ | --------------------------------------------- | ----------------------------------------------- |
+| GET    | `/admin/audio`           | `status, q, page, page_size`                  | Phân trang `AudioWord`, thêm `counts`           |
+| POST   | `/admin/audio/generate`  | `{ word_ids }` hoặc `{ all_missing: true }`   | `{ queued }`                                    |
+| POST   | `/admin/words/:id/audio` |                                               | `AudioWord`                                     |
 
 Import với `dry_run: true` chỉ kiểm tra, không ghi. Giao diện gọi dry run trước để xem trước, rồi mới gọi thật.
 
@@ -322,9 +342,10 @@ Những điểm hợp đồng gốc chưa nói rõ. Mock (`src/test/mock/handler
 - `/stats/calendar`:
   - `from` và `to` là bắt buộc, tính cả hai đầu, tối đa 366 ngày (theo prompt backend, mục 5.4). Sai định dạng, ngày không có thật hoặc `from` sau `to` thì trả 400.
   - Chỉ trả những ngày có `count > 0`. `count` là tổng số lượt chấm trong ngày.
-- `studied_today`: hôm nay đã có lượt chấm thẻ hoặc chấm chữ viết nào chưa.
+- `studied_today`: hôm nay đã có lượt chấm thẻ, chấm chữ viết hoặc trả lời câu nghe nào chưa.
 - `today.new_learned` đếm số từ khác nhau, không đếm số lượt.
 - Luyện viết chữ Hán (phụ lục K): mỗi lần chấm một chữ là một lượt. `streak_days`, `longest_streak`, `/stats/weekly` (lượt đầu của chữ vào `new_learned`, còn lại vào `reviewed`) và `/stats/calendar` tính cả lượt viết. `total_learned`, `mastered`, `due_today` và `today` chỉ tính từ vựng.
+- Luyện nghe (phụ lục M): mỗi câu được chấm là một lượt, tính như lượt viết. `listened` là số từ đã luyện nghe ít nhất một lần.
 
 ### G. Xuất dữ liệu ⏸ (tạm hoãn)
 
@@ -433,7 +454,7 @@ interface AttemptState {
 interface SavedAnswer { question_id: string; choice: number | null; flagged: boolean; time_spent_ms: number }
 interface Solution {
   correct_option: number | null; star_order: number[]; learner_note: string;
-  explanation: Explanation & { vocab: (Explanation['vocab'][number] & { in_reviews: boolean })[] };
+  explanation: Explanation & { vocab: (Explanation['vocab'][number] & { in_reviews: boolean; audio_url: string | null })[] };
 }
 interface Feedback extends Solution { question_id: string; is_correct: boolean }
 interface ScoreSummary {
@@ -561,7 +582,7 @@ interface WritingGrade {
 Theo "Đặc tả – Quản lý người dùng và phân quyền" (FR-080 đến FR-086), cùng các điểm bổ sung chốt ngày 22/12/2026.
 
 ```ts
-type Feature = 'flashcards' | 'quiz' | 'exams' | 'writing' | 'dictionary';
+type Feature = 'flashcards' | 'quiz' | 'exams' | 'writing' | 'listening' | 'dictionary';
 // User (mọi response có User: đăng nhập, đăng ký, /auth/me, /me/settings, /me/profile) có thêm:
 //   features: Feature[]; group: { id: string; name: string } | null;   // admin: đủ quyền, group = null
 
@@ -600,9 +621,10 @@ interface OpenAttempt { attempt_id: string; mode: AttemptMode; exam_title: strin
 | `dictionary` | `/words`, `/words/:id`, `/words/:id/favorite`, `/words/:id/note`                        |
 | `quiz`       | `/quiz/*`                                                                               |
 | `writing`    | `/kanji/*`                                                                              |
+| `listening`  | `/listening/*`                                                                          |
 | `exams`      | `/exams/*`, `/practice/*`, `/stats/exams`, `/attempts/:id/*`, `/uploads/:id`           |
 | cả `exams` và `flashcards` | `/reviews/from-explanation`                                              |
-| luôn mở      | `/auth/*`, `/me/*`, `/topics`, `/stats/overview`, `/stats/weekly`, `/stats/calendar`, `/attempts/in-progress` |
+| luôn mở      | `/auth/*`, `/me/*`, `/topics`, `/audio/*`, `/stats/overview`, `/stats/weekly`, `/stats/calendar`, `/attempts/in-progress` |
 
 - **Thiếu `exams` khi còn lượt dở**: mọi API của lượt đang làm (`/attempts/:id/*`) vẫn mở, kể cả bắt đầu phần tiếp theo. Lượt đã nộp xem được kết quả trong **24 giờ** từ `submitted_at`, sau đó 403. `/uploads/:id` mở khi người học còn lượt như vậy.
 - `GET /attempts/in-progress`: tối đa 3 lượt dở mới nhất. Phần hết giờ được nộp trước khi liệt kê, nên lượt chỉ biến mất khi đã nộp cả lượt.
@@ -614,7 +636,7 @@ interface OpenAttempt { attempt_id: string; mode: AttemptMode; exam_title: strin
 - `PUT …/role`: cấp admin cần `confirm_email` đúng email người đó (sai → 400 `fields.confirm_email`); tài khoản đang khóa → 400 `fields.role`. Gỡ quyền thì người đó vào nhóm mặc định.
 - Hai admin thao tác lên nhau cùng lúc: chỉ một lệnh thành công, lệnh kia 403 hoặc 409.
 - `GET /admin/users`: `sort` ∈ `created_at | last_studied_at`, mặc định `created_at`; `order` mặc định `desc`; chưa học thì đứng cuối. `q` tìm trong tên và email, không phân biệt hoa thường và dấu.
-- `last_studied_at`: lần gần nhất chấm thẻ, chấm chữ viết, nộp quiz hoặc nộp bài làm đề. Đăng nhập và tra từ không tính.
+- `last_studied_at`: lần gần nhất chấm thẻ, chấm chữ viết, trả lời câu nghe, nộp quiz hoặc nộp bài làm đề. Đăng nhập và tra từ không tính.
 - API quản trị người dùng không trả ghi chú, mục yêu thích, mật khẩu hay phiên đăng nhập.
 - Nhật ký mới nhất trước. Người dùng xóa tài khoản thì nhật ký về họ bị xóa theo; nhật ký do họ thực hiện thì giữ tên, `actor.deleted = true`. Script `create-admin` ghi tên "Hệ thống (script)".
 
@@ -631,4 +653,66 @@ interface OpenAttempt { attempt_id: string; mode: AttemptMode; exam_title: strin
 | `group.delete`               | `{ name, description, features }`    | `{ moved_to, member_count }`         |
 | `group.default`              | `{ group }`                          | `{ group }`                          |
 
-**Phía giao diện**: menu và nút chỉ hiện tính năng có quyền. FE tải lại `/auth/me` khi chuyển trang và khi gặp `FEATURE_DISABLED`. Trang Tiến độ của người thiếu `flashcards` ẩn các ô số từ, thiếu `exams` ẩn phần luyện đề; streak, biểu đồ tuần và lịch luôn hiện đủ. Luật tính streak không đổi.
+**Phía giao diện**: menu và nút chỉ hiện tính năng có quyền. FE tải lại `/auth/me` khi chuyển trang và khi gặp `FEATURE_DISABLED`. Trang Tiến độ của người thiếu `flashcards` ẩn các ô số từ, thiếu `exams` ẩn phần luyện đề; streak, biểu đồ tuần và lịch luôn hiện đủ. Nhóm thiếu cả `flashcards`, `writing` và `listening` thì thành viên không giữ được streak (BR-215).
+
+### M. Âm thanh của từ và luyện nghe
+
+Theo "Đặc tả – Nghe và phát âm" (FR-087 đến FR-091), cùng các điểm chốt khi làm ngày 22/12/2026.
+
+`Word` (mọi response có `Word` hoặc `WordWithState`) có thêm `audio_url: string | null`: đường dẫn bắt đầu bằng `/api/audio/words/`, `null` khi chưa có âm thanh hoặc trạng thái là `error`. Trường này không có trong body thêm, sửa từ.
+
+`UserSettings` có thêm hai trường:
+
+- `auto_play_audio`: boolean, mặc định `false`. Sai → `fields.auto_play_audio = "Giá trị phải là true hoặc false"`.
+- `listening_new_per_day`: 5, 10 hoặc 20, mặc định 10. Sai → `fields.listening_new_per_day = "Số từ nghe mới mỗi ngày là 5, 10 hoặc 20"`.
+
+```ts
+type AudioStatus = 'none' | 'pending' | 'ready' | 'error';   // Chưa có, Đang tạo, Đã có, Lỗi
+interface AudioWord {
+  id: string; kanji: string | null; kana: string; level: JlptLevel;
+  audio_status: AudioStatus; audio_error: string; audio_url: string | null;
+}
+// GET /admin/audio: { items: AudioWord[], page, page_size, total, counts: Record<AudioStatus, number> }
+
+type ListeningKind = 'meaning' | 'dictation';                // Nghe chọn nghĩa, Nghe chép
+interface ListeningQuestion {
+  word_id: string; kind: ListeningKind; audio_url: string;
+  is_new: boolean;                  // chưa luyện nghe lần nào
+  options: string[] | null;         // meaning: 4 nghĩa đã xáo; dictation: null
+}
+interface ListeningToday {
+  due_total: number; new_total: number; per_day: number;
+  questions: ListeningQuestion[];   // tối đa 50 câu đến hạn (quá hạn lâu nhất trước), rồi từ mới
+  empty_reason: 'done' | 'no_flashcards' | 'no_learned_words' | 'no_audio' | null;   // null khi có câu
+  next_due_at: string | null;
+}
+interface ListeningResult {
+  is_correct: boolean; quality: 1 | 3 | 4; due_at: string; word: Word;
+  next_kind: ListeningKind;         // dạng câu của lần gặp kế tiếp, cho câu sai quay lại trong phiên
+}
+```
+
+**Tạo âm thanh**
+
+- Thêm từ hoặc đổi cách đọc (`kana`) thì từ vào hàng đợi trong cùng transaction, trạng thái `pending`. Sửa trường khác không tạo lại. Hàng đợi xử lý lần lượt từng từ.
+- Văn bản gửi VOICEVOX là cách đọc, bỏ khoảng trắng và các ký hiệu `〜 ～ ・`. Không còn kana nào → `error`, `audio_error = "Thiếu cách đọc"`.
+- Lỗi thì thử lại 3 lần (sau 5, 15 và 60 giây), vẫn lỗi thì `error` kèm lý do.
+- Trong lúc tạo lại, `audio_url` vẫn là file cũ. Tạo xong mới đổi sang file mới và xóa file cũ. Tên file luôn mới, nên trình duyệt lưu lâu được.
+- `all_missing: true` xếp mọi từ `none`, `error`, và từ `ready` tạo bằng giọng khác giọng đang cấu hình. `word_ids` 1–100 mã; gửi cả hai hoặc không gửi gì → 400. `queued` là số từ vừa xếp.
+- `GET /admin/audio`: `status` sai → 400 `fields.status`; `q` tìm như `/admin/words`; `counts` tính trên cả kho, không theo bộ lọc; sắp theo cấp độ rồi `id`.
+- `/audio/*` có hạn mức riêng 1500 lần mỗi 15 phút, không tính vào hạn mức chung.
+
+**Luyện nghe**
+
+- **Lịch ôn nghe** tách khỏi lịch ôn thẻ, dùng cùng công thức SRS. Đến hạn: `due_at ≤` hiện tại.
+- **Từ mới**: từ đã chấm ở thẻ ít nhất một lần, chưa luyện nghe, học ở thẻ lâu nhất trước, không giới hạn theo cấp độ. Số lượng là `listening_new_per_day` trừ số từ đã luyện nghe lần đầu trong hôm nay. Danh sách **không chốt theo ngày**: học thêm thẻ hoặc đổi cài đặt có tác dụng ngay.
+- Thiếu quyền `flashcards` thì không có từ mới, kể cả khi trước đây đã học từ ở thẻ (BR-256); từ đã có trong lịch nghe vẫn ôn tiếp.
+- Từ có `audio_url = null` không xuất hiện.
+- **Dạng câu**: hai lần gặp đầu của một từ là `meaning`, từ lần thứ ba là `dictation`. Mỗi câu được chấm là một lần gặp.
+- Nghĩa nhiễu chọn như quiz (phụ lục E): ưu tiên cùng loại từ và cùng cấp độ, không lấy từ trùng nghĩa chính hoặc trùng cách đọc.
+- `GET /listening/today` không chứa chữ Hán hay cách đọc. `GET /listening/hint/:wordId` trả số ký tự và ký tự đầu của cách đọc.
+- **`POST /listening/answers`**: server tự chấm. `answer` tối đa 100 ký tự; chuỗi rỗng là bỏ qua, chấm sai. `meaning` so với nghĩa chính. `dictation` so sau khi NFKC, đổi katakana sang hiragana, bỏ khoảng trắng và `〜 ～ ・`; dấu `ー` phải đúng như cách đọc gốc. Server chỉ nhận kana; việc đổi romaji sang kana do giao diện làm.
+- Từ không tồn tại → 404. Từ chưa đủ điều kiện (chưa học ở thẻ và chưa có trong lịch nghe, hoặc thiếu `flashcards` với từ chưa luyện nghe) → 400 `fields.word_id = "Từ này chưa có trong phần luyện nghe"`. Áp dụng cho cả gợi ý.
+- **Mức nhớ**: sai → 1; đúng có dùng gợi ý (`used_hint`, chỉ ở `dictation`) → 3; đúng → 4. Nghe lại và nghe chậm không làm giảm mức.
+- Câu sai quay lại cuối phiên một lần (giao diện làm), giống thẻ và viết chữ.
+- Bấm loa không ghi gì. Trang Luyện nghe và mục Giới thiệu trong Hồ sơ phải hiện `credit`.

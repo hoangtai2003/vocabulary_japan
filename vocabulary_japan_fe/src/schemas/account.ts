@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DAILY_GOALS, KANJI_PROMPTS, NEW_KANJI_PER_DAY, THEME_PREFERENCES } from '@/types/user';
+import { DAILY_GOALS, KANJI_PROMPTS, LISTENING_NEW_PER_DAY, NEW_KANJI_PER_DAY, THEME_PREFERENCES } from '@/types/user';
 import { JLPT_LEVELS } from '@/types/word';
 import { displayNameSchema, newPasswordSchema } from './auth';
 
@@ -18,6 +18,11 @@ export const settingsUpdateSchema = z
       { error: 'Số chữ mới mỗi ngày là 3, 5 hoặc 10' },
     ),
     kanji_prompt: z.enum(KANJI_PROMPTS, { error: 'Kiểu đề không hợp lệ' }),
+    auto_play_audio: z.boolean({ error: 'Giá trị phải là true hoặc false' }),
+    listening_new_per_day: z.union(
+      LISTENING_NEW_PER_DAY.map((count) => z.literal(count)),
+      { error: 'Số từ nghe mới mỗi ngày là 5, 10 hoặc 20' },
+    ),
   })
   .partial()
   .strict();

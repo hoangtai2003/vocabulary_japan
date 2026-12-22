@@ -6,9 +6,11 @@ import { toast } from '@/stores/toastStore';
 import {
   DAILY_GOALS,
   KANJI_PROMPTS,
+  LISTENING_NEW_PER_DAY,
   NEW_KANJI_PER_DAY,
   type DailyGoal,
   type KanjiPromptSetting,
+  type ListeningNewPerDay,
   type NewKanjiPerDay,
   type ThemePreference,
   type UserSettings,
@@ -32,6 +34,8 @@ function successMessage<K extends keyof UserSettings>(key: K, value: UserSetting
   if (key === 'level') return `Sẽ học từ ${value} từ ngày mai.`;
   if (key === 'new_kanji_per_day') return `Đã đặt ${value} chữ mới mỗi ngày, áp dụng từ ngày mai.`;
   if (key === 'kanji_prompt') return `Đã đổi kiểu đề: ${PROMPT_LABELS[value as KanjiPromptSetting]}.`;
+  if (key === 'auto_play_audio') return value ? 'Đã bật tự phát âm khi lật thẻ.' : 'Đã tắt tự phát âm khi lật thẻ.';
+  if (key === 'listening_new_per_day') return `Đã đặt ${value} từ nghe mới mỗi ngày.`;
   return `Đã đổi giao diện: ${THEME_LABELS[value as ThemePreference]}.`;
 }
 
@@ -103,6 +107,24 @@ export function StudySettingsForm({ settings }: { settings: UserSettings }) {
         onChange={(prompt) => void change('kanji_prompt', prompt)}
         options={KANJI_PROMPTS.map((prompt) => ({ value: prompt, label: PROMPT_LABELS[prompt] }))}
       />
+      <OptionGroup<ListeningNewPerDay>
+        legend="Số từ mới mỗi ngày ở Luyện nghe"
+        name="listening_new_per_day"
+        value={value.listening_new_per_day}
+        onChange={(count) => void change('listening_new_per_day', count)}
+        options={LISTENING_NEW_PER_DAY.map((count) => ({ value: count, label: `${count} từ` }))}
+      />
+      <OptionGroup<'on' | 'off'>
+        legend="Tự phát âm khi lật thẻ"
+        name="auto_play_audio"
+        columns={2}
+        value={value.auto_play_audio ? 'on' : 'off'}
+        onChange={(next) => void change('auto_play_audio', next === 'on')}
+        options={[
+          { value: 'off', label: 'Tắt' },
+          { value: 'on', label: 'Bật' },
+        ]}
+      />
       <OptionGroup<ThemePreference>
         legend="Giao diện"
         name="theme"
@@ -114,7 +136,8 @@ export function StudySettingsForm({ settings }: { settings: UserSettings }) {
         }))}
       />
       <p className="text-sm text-ink-muted">
-        Đổi số từ hoặc cấp độ sẽ áp dụng từ ngày mai. Danh sách từ mới hôm nay giữ nguyên.
+        Đổi số từ, số chữ hoặc cấp độ sẽ áp dụng từ ngày mai. Danh sách từ mới hôm nay giữ nguyên. Riêng số từ
+        ở Luyện nghe áp dụng ngay.
       </p>
     </div>
   );

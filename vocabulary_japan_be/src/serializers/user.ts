@@ -17,6 +17,8 @@ export interface UserJson {
     theme: 'light' | 'dark' | 'system';
     new_kanji_per_day: number;
     kanji_prompt: 'random' | 'han_viet' | 'meaning';
+    auto_play_audio: boolean;
+    listening_new_per_day: number;
   };
 }
 
@@ -36,6 +38,8 @@ export function toUserJson(user: UserWithGroup): UserJson {
       theme: user.theme,
       new_kanji_per_day: user.newKanjiPerDay,
       kanji_prompt: user.kanjiPrompt,
+      auto_play_audio: user.autoPlayAudio,
+      listening_new_per_day: user.listeningNewPerDay,
     },
   };
 }

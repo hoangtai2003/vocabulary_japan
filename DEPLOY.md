@@ -6,14 +6,15 @@ Frontend, backend và PostgreSQL chạy bằng Docker Compose trên **một serv
 Internet → web (Caddy :80/:443, HTTPS tự động)
              ├─ /      → file tĩnh của frontend (SPA fallback về index.html)
              └─ /api/* → api:4000 (Node)
-                             └─ db:5432 (PostgreSQL, dữ liệu trong volume db-data)
+                             ├─ db:5432 (PostgreSQL, dữ liệu trong volume db-data)
+                             └─ voicevox:50021 (đọc từ thành âm thanh)
 ```
 
-Chỉ container `web` mở cổng ra ngoài. `api` và `db` chỉ nằm trong mạng nội bộ của Compose.
+Chỉ container `web` mở cổng ra ngoài. `api`, `db` và `voicevox` chỉ nằm trong mạng nội bộ của Compose.
 
 | File | Dùng để |
 |---|---|
-| `docker-compose.yml` | khai báo 4 service: `db`, `migrate` (chạy migration rồi thoát), `api`, `web` |
+| `docker-compose.yml` | khai báo 5 service: `db`, `migrate` (chạy migration rồi thoát), `voicevox` (tạo âm thanh), `api`, `web` |
 | `.env.example` | mẫu biến môi trường (chép thành `.env`) |
 | `vocabulary_japan_be/Dockerfile` | image API |
 | `vocabulary_japan_fe/Dockerfile` | image web: build frontend, phục vụ bằng Caddy |
@@ -38,7 +39,7 @@ sudo ufw allow 443
 sudo ufw enable
 ```
 
-> Docker tự thêm luật iptables cho các cổng nó mở, không đi qua ufw. Vì vậy compose **chỉ** mở cổng 80/443 của `web`; tuyệt đối không thêm `ports:` cho `db` hay `api`.
+> Docker tự thêm luật iptables cho các cổng nó mở, không đi qua ufw. Vì vậy compose **chỉ** mở cổng 80/443 của `web`; tuyệt đối không thêm `ports:` cho `db`, `api` hay `voicevox`.
 
 Cài Docker Engine và plugin Compose từ kho chính thức của Docker:
 
@@ -107,7 +108,7 @@ docker compose ps
 
 Lần đầu mất vài phút để build. Compose lần lượt khởi động `db`, chạy `migrate` (tạo bảng, rồi container thoát với trạng thái `Exited (0)`), sau đó `api` và cuối cùng `web`. `--wait` chỉ trả về khi mọi container đã khỏe; có bước nào lỗi thì lệnh báo lỗi.
 
-Kết quả đúng: `db`, `api`, `web` ở trạng thái `Up ... (healthy)` hoặc `Up`, còn `migrate` là `Exited (0)`.
+Kết quả đúng: `db`, `voicevox`, `api`, `web` ở trạng thái `Up ... (healthy)` hoặc `Up`, còn `migrate` là `Exited (0)`.
 
 Ngay khi `web` chạy, Caddy tự xin chứng chỉ Let's Encrypt cho tên miền. Xem tiến trình:
 
@@ -145,13 +146,31 @@ docker compose up -d                  # chạy lại
 
 Mọi container có `restart: unless-stopped`, nên tự chạy lại khi server khởi động lại hoặc khi tiến trình bị lỗi.
 
-> **Không bao giờ chạy `docker compose down -v`** trên server thật: `-v` xóa volume `db-data` (toàn bộ database) và `uploads` (ảnh của bài đọc đề thi).
+> **Không bao giờ chạy `docker compose down -v`** trên server thật: `-v` xóa volume `db-data` (toàn bộ database) và `uploads` (ảnh của bài đọc đề thi, âm thanh của từ).
 
 **Sao lưu ảnh của đề thi.** Ảnh chèn vào bài đọc nằm trong volume `uploads` (`/app/uploads` trong container `api`), không nằm trong database. Nếu sao lưu database thì sao lưu cả volume này (NFR-EX-10), ví dụ:
 
 ```bash
-docker compose exec api tar -czf - -C /app uploads > uploads-$(date +%F).tar.gz
+docker compose exec api tar -czf - -C /app --exclude=uploads/audio uploads > uploads-$(date +%F).tar.gz
 ```
+
+Lệnh trên bỏ qua `uploads/audio` vì âm thanh tạo lại được. Khôi phục mà không có thư mục này thì vào Quản trị → Âm thanh để tạo lại.
+
+### Âm thanh cách đọc (VOICEVOX)
+
+Service `voicevox` đọc từng từ thành âm thanh; API đổi sang MP3 và lưu trong volume `uploads`. Engine hỏng hay bị tắt thì app vẫn chạy, file đã có vẫn nghe được. Từ mới được thử lại 3 lần trong khoảng 80 giây rồi báo Lỗi; khi engine chạy lại, bấm "Tạo âm thanh còn thiếu" để tạo lại cả những từ báo Lỗi.
+
+**1. Chọn giọng trước khi tạo cho cả kho.** Mặc định là 四国めたん (số 2). Xem danh sách giọng và số của từng kiểu giọng:
+
+```bash
+docker compose exec api node -e "fetch('http://voicevox:50021/speakers').then(r => r.json()).then(all => all.forEach(s => console.log(s.name, s.styles.map(t => t.id + '=' + t.name).join(', '))))"
+```
+
+Vào Quản trị → Âm thanh, tạo thử khoảng 20 từ rồi nghe. Đọc điều khoản chính thức của giọng (liên kết ở https://voicevox.hiroshiba.jp) trước khi dùng. Đổi giọng thì đặt `VOICEVOX_SPEAKER` và `VOICEVOX_CREDIT` trong `.env`, chạy `docker compose up -d --wait`, rồi bấm "Tạo âm thanh còn thiếu": từ đã tạo bằng giọng cũ cũng được tạo lại.
+
+**2. Tạo cho cả kho:** Quản trị → Âm thanh → "Tạo âm thanh còn thiếu". Việc chạy nền lần lượt từng từ; khởi động lại server thì chạy tiếp. Trong lúc chạy, xem RAM bằng `docker stats`: engine chạy thường trực, nên đo thực tế rồi quyết định có cần thêm RAM hay không.
+
+**3. Từ báo Lỗi:** xem lý do ngay trong bảng và `docker compose logs voicevox`, sửa xong bấm Tạo lại.
 
 ## 7. Deploy bản mới
 

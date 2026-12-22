@@ -9,7 +9,7 @@ import { MAX_CALENDAR_DAYS } from './schemas.ts';
 /**
  * Thống kê (prompt mục 5.4). Mọi con số tính bằng truy vấn gộp trong PostgreSQL (count, groupBy
  * theo local_date / is_new), không tải từng dòng review_logs lên bộ nhớ. Ngày, tuần theo APP_TIMEZONE.
- * Lượt viết chữ Hán (kanji_review_logs) tính vào streak, biểu đồ tuần và lịch, không tính vào mục
+ * Lượt viết chữ Hán (kanji_review_logs) và lượt nghe (listening_logs) tính vào streak, biểu đồ tuần và lịch, không tính vào mục
  * tiêu hôm nay, từ đã học, đã thuộc (API_CONTRACT.md phụ lục F).
  */
 
@@ -38,8 +38,15 @@ export async function getOverview(user: User, now = new Date()) {
     distinct: ['localDate'],
     select: { localDate: true },
   });
+  const listeningDays = await prisma.listeningLog.findMany({
+    where: { userId: user.id },
+    distinct: ['localDate'],
+    select: { localDate: true },
+  });
+  const listened = await prisma.listeningCard.count({ where: { userId: user.id } });
+  const studyDays = [...activeDays, ...writingDays, ...listeningDays];
   const streak = computeStreak(
-    [...activeDays, ...writingDays].map((d) => d.localDate),
+    studyDays.map((d) => d.localDate),
     now,
     tz,
   );
@@ -56,11 +63,12 @@ export async function getOverview(user: User, now = new Date()) {
   return {
     streak_days: streak.current,
     longest_streak: streak.longest,
-    // Kể cả ngày chỉ luyện viết chữ, để lời nhắc giữ chuỗi không báo sai.
-    studied_today: [...activeDays, ...writingDays].some((d) => d.localDate === todayKey),
+    // Kể cả ngày chỉ luyện viết hoặc luyện nghe, để lời nhắc giữ chuỗi không báo sai.
+    studied_today: studyDays.some((d) => d.localDate === todayKey),
     total_learned: totalLearned,
     mastered,
     due_today: dueToday,
+    listened,
     today: {
       new_learned: countToday(true),
       reviewed: countToday(false),
@@ -77,8 +85,12 @@ async function countsByDate(userId: string, from: string, to: string) {
     _count: { _all: true as const },
     orderBy: { localDate: 'asc' as const },
   };
-  const [words, kanji] = await Promise.all([prisma.reviewLog.groupBy(args), prisma.kanjiReviewLog.groupBy(args)]);
-  return [...words, ...kanji].map((r) => ({
+  const [words, kanji, listening] = await Promise.all([
+    prisma.reviewLog.groupBy(args),
+    prisma.kanjiReviewLog.groupBy(args),
+    prisma.listeningLog.groupBy(args),
+  ]);
+  return [...words, ...kanji, ...listening].map((r) => ({
     localDate: r.localDate,
     isNew: r.isNew,
     count: typeof r._count === 'object' ? (r._count._all ?? 0) : 0,

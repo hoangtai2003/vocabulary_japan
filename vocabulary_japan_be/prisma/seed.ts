@@ -17,14 +17,13 @@ import { addDays, addMinutes, endOfDay, startOfDay, toDateKey } from '../src/dom
 import { createRng, type Rng } from '../src/domain/random.ts';
 import { applyGrade, DEFAULT_SRS_STATE, type Quality, type SrsState } from '../src/domain/srs.ts';
 import { prisma } from '../src/db/prisma.ts';
-import type { Word } from '../src/domain/types.ts';
 import { changeStatus } from '../src/modules/examAdmin/service.ts';
 import { importExam } from '../src/modules/examAdmin/importExport.ts';
 import { userSearchText } from '../src/modules/auth/service.ts';
 import { hashPassword } from '../src/utils/password.ts';
 import { loadSampleExam, seedMondaiTypes } from './exams.ts';
 import { seedKanji } from './kanji.ts';
-import { seedVocabulary } from './vocabulary.ts';
+import { seedVocabulary, type SeedWord } from './vocabulary.ts';
 
 const SAMPLE_PASSWORD = '123456';
 const TZ = env.APP_TIMEZONE;
@@ -65,7 +64,7 @@ interface SimLog {
  * đến hạn (quá hạn lâu nhất trước), rồi học 1–2 từ mới theo thứ tự chủ đề; thẻ chấm Quên
  * được chấm lại ngay trong phiên với mức Được, như phiên học thật.
  */
-function simulateHistory(words: Word[], now: Date) {
+function simulateHistory(words: SeedWord[], now: Date) {
   const rng = createRng(20261021);
   const states = new Map<string, SimState>();
   const logs: SimLog[] = [];
@@ -127,7 +126,7 @@ async function seedTopicsAndWords() {
   return words;
 }
 
-async function seedSampleAccounts(words: Word[]) {
+async function seedSampleAccounts(words: SeedWord[]) {
   const now = new Date();
   const passwordHash = await hashPassword(SAMPLE_PASSWORD);
 

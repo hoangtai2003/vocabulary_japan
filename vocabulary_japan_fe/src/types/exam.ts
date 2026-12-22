@@ -188,6 +188,7 @@ export interface SavedAnswer {
 
 export interface LearnerVocabItem extends VocabItem {
   in_reviews: boolean;
+  audio_url: string | null;
 }
 
 export interface LearnerExplanation extends Omit<Explanation, 'vocab'> {
