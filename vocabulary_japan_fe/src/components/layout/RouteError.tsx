@@ -12,7 +12,7 @@ export function RouteError() {
   return (
     <div
       role="alert"
-      className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-5 px-4 text-center"
+      className="mx-auto flex min-h-[calc(100dvh-var(--strip))] max-w-md flex-col items-center justify-center gap-5 px-4 text-center"
     >
       <GenkoMark char="誤" />
       <div>

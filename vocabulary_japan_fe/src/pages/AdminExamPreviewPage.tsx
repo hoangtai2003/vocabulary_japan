@@ -34,7 +34,7 @@ export default function AdminExamPreviewPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-paper">
+    <div className="min-h-[calc(100dvh-var(--strip))] bg-paper">
       <header className="flex h-14 items-center gap-3 border-b border-rule px-4">
         <Link to={`/quan-tri/de-thi/${examId}${params.get('cau') ? `?muc=question:${params.get('cau')}` : ''}`} className={buttonClasses({ variant: 'ghost', size: 'sm' })}>
           ← Về trình soạn

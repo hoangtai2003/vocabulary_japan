@@ -141,7 +141,7 @@ export function Modal({
             </button>
           )}
         </div>
-        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        <div className={cn('overflow-y-auto px-5 py-4', !footer && 'pb-[max(1rem,env(safe-area-inset-bottom))]')}>{children}</div>
         {footer && (
           <div className="flex flex-wrap justify-end gap-2 border-t border-rule px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {footer}

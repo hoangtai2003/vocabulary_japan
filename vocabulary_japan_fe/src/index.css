@@ -19,12 +19,12 @@
   --moss-ink: #446b40;
   --moss-wash: #dce7d6;
   color-scheme: light;
-  /* Chiều cao dải báo ngoại tuyến (OfflineBanner), 0 khi có mạng. */
-  --strip: 0px;
+  /* Phần phải chừa ở mép trên: vùng tai thỏ, cộng dải báo ngoại tuyến (OfflineBanner) khi mất mạng. */
+  --strip: env(safe-area-inset-top, 0px);
 }
 
 [data-offline] {
-  --strip: 2.25rem;
+  --strip: calc(2.25rem + env(safe-area-inset-top, 0px));
 }
 
 .dark {
@@ -126,6 +126,9 @@
 
   body {
     padding-top: var(--strip);
+    /* Điện thoại xoay ngang: tránh tai thỏ ở hai bên. */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
     background-color: var(--paper);
     color: var(--ink);
     font-family: var(--font-sans);
