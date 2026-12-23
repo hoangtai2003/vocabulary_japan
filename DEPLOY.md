@@ -102,11 +102,13 @@ nano .env
 ## 4. Build và khởi động
 
 ```bash
-docker compose up -d --build --wait
+docker compose build api
+docker compose build web
+docker compose up -d --wait
 docker compose ps
 ```
 
-Lần đầu mất vài phút để build. Compose lần lượt khởi động `db`, chạy `migrate` (tạo bảng, rồi container thoát với trạng thái `Exited (0)`), sau đó `api` và cuối cùng `web`. `--wait` chỉ trả về khi mọi container đã khỏe; có bước nào lỗi thì lệnh báo lỗi.
+Build lần lượt từng image để server ít RAM không bị nghẽn. Lần đầu mất vài phút để build. Compose lần lượt khởi động `db`, chạy `migrate` (tạo bảng, rồi container thoát với trạng thái `Exited (0)`), sau đó `api` và cuối cùng `web`. `--wait` chỉ trả về khi mọi container đã khỏe; có bước nào lỗi thì lệnh báo lỗi.
 
 Kết quả đúng: `db`, `api`, `web` ở trạng thái `Up ... (healthy)` hoặc `Up`, còn `migrate` là `Exited (0)`. `voicevox` không tự chạy (mục "Âm thanh cách đọc").
 
@@ -197,7 +199,7 @@ Sau khi push code lên GitHub, trên server chạy:
 
 Script dừng ngay nếu một bước lỗi:
 1. Kéo code mới (`git pull --ff-only`).
-2. `docker compose up -d --build --wait`: build image mới, chạy migration, thay container. Container cũ vẫn chạy trong lúc build, nên trang chỉ gián đoạn vài giây khi đổi container.
+2. Build lần lượt image `api` và `web`, rồi `docker compose up -d --wait`: chạy migration, thay container. Container cũ vẫn chạy trong lúc build, nên trang chỉ gián đoạn vài giây khi đổi container.
 3. Xóa image cũ không còn dùng.
 
 ### App đã cài trên điện thoại
@@ -285,4 +287,6 @@ Proxy kia là **Nginx**: thêm một khối `server` cho tên miền mới với
 | Đăng nhập được nhưng mọi thao tác lưu báo 403 | `PUBLIC_URL` phải trùng đúng địa chỉ trên thanh địa chỉ (`https://`, không có `/` cuối) |
 | Đăng nhập xong bị đăng xuất ngay | đang mở bằng HTTP trong khi `COOKIE_SECURE=true`: dùng HTTPS |
 | Build bị dừng giữa chừng, log báo `Killed` | server thiếu RAM: tạo swap 2 GB (`sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile`, thêm `/swapfile none swap sw 0 0` vào `/etc/fstab`) |
+| Build rất chậm (`tsc` chạy nhiều phút) | server thiếu RAM: xem `free -h` và `docker stats --no-stream`, tắt `voicevox` nếu còn chạy (`docker compose rm -sf voicevox`), tạo swap như dòng trên |
+| Build `web` báo `Cannot find native binding` hoặc "Cài gói lần 3 chưa đủ" | gói native tải thiếu do mạng: `docker compose build --no-cache web` |
 | Đổi `POSTGRES_PASSWORD` trong `.env` nhưng API không kết nối được | PostgreSQL chỉ đọc biến này lần đầu tạo volume. Đổi cả trong DB: `docker compose exec db psql -U jpvocab -c "ALTER USER jpvocab PASSWORD '<mật khẩu mới>'"`, rồi `docker compose up -d --wait` |

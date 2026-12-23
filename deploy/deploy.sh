@@ -11,8 +11,11 @@ echo "==> 1/3 Kéo code mới"
 git pull --ff-only
 
 echo "==> 2/3 Build image, chạy migration, khởi động lại (chờ tới khi mọi container khỏe)"
+# Build lần lượt từng image: build song song dễ làm server ít RAM bị nghẽn.
+docker compose build api
+docker compose build web
 # --wait: lỗi nếu migration thất bại hoặc API không qua được healthcheck.
-docker compose up -d --build --wait
+docker compose up -d --wait
 
 echo "==> 3/3 Dọn image cũ"
 docker image prune -f > /dev/null
