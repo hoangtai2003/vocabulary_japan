@@ -26,7 +26,7 @@ export function AppLayout() {
   const wide = useMatches().some((match) => (match.handle as RouteHandle | undefined)?.wide);
 
   return (
-    <div className="min-h-dvh md:flex">
+    <div className="min-h-[calc(100dvh-var(--strip))] md:flex">
       <a
         href="#noi-dung"
         className="sr-only z-50 bg-son px-4 py-2 text-on-son focus:not-sr-only focus:fixed focus:left-4 focus:top-4"

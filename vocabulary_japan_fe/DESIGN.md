@@ -160,6 +160,8 @@ Hai điểm sửa sau khi kiểm tra tương phản:
   - Nội dung trang rộng tối đa 720px.
   - Lề ngang 16px trên điện thoại, 32px trên desktop.
   - Trên điện thoại, chừa khoảng trống phía dưới bằng chiều cao thanh điều hướng cộng `safe-area-inset-bottom`.
+  - Thẻ viewport trong `index.html` phải có `viewport-fit=cover`; thiếu nó thì iPhone trả mọi `safe-area-inset-*` bằng 0 và thanh dưới dính sát đáy máy.
+  - Khung cao hết màn hình dùng `calc(100dvh - var(--strip))`: `--strip` gồm vùng tai thỏ và dải báo ngoại tuyến.
 
 ## 7. Tự phê bình sau khi build (giai đoạn 3)
 

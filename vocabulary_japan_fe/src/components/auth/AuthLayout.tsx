@@ -15,7 +15,7 @@ export function AuthLayout({
   footer: ReactNode;
 }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-[400px] flex-col justify-center px-4 py-10">
+    <main className="mx-auto flex min-h-[calc(100dvh-var(--strip))] w-full max-w-[400px] flex-col justify-center px-4 py-10">
       <div className="mb-8 flex flex-col items-start gap-3">
         <Brand />
         <p className="text-sm text-ink-muted">Mỗi ngày vài từ, đều tay như luyện chữ trong vở.</p>

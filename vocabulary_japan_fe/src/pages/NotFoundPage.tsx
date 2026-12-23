@@ -7,7 +7,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 export default function NotFoundPage() {
   useDocumentTitle('Không tìm thấy trang');
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-5 px-4 text-center">
+    <main className="mx-auto flex min-h-[calc(100dvh-var(--strip))] max-w-md flex-col items-center justify-center gap-5 px-4 text-center">
       <GenkoMark char="無" />
       <div>
         <h1 className="text-2xl">Không có trang này</h1>

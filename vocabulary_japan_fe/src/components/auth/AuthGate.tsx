@@ -12,7 +12,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (status === 'loading') return <FullPageLoader />;
   if (status === 'error') {
     return (
-      <div className="mx-auto flex min-h-dvh max-w-md items-center px-4">
+      <div className="mx-auto flex min-h-[calc(100dvh-var(--strip))] max-w-md items-center px-4">
         <ErrorState
           className="w-full"
           title="Chưa kết nối được máy chủ"

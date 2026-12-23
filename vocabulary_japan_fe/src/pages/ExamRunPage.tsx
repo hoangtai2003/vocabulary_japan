@@ -209,7 +209,7 @@ function Runner({ attempt, receivedAt, refetch }: { attempt: AttemptState; recei
   if (attempt.timed && !section) {
     if (!nextSection) return <FullPageLoader />;
     return (
-      <div className="min-h-dvh bg-paper">
+      <div className="min-h-[calc(100dvh-var(--strip))] bg-paper">
         <RunTopBar
           title={attempt.exam?.title ?? attempt.scope_label}
           subtitle={attempt.scope_label}

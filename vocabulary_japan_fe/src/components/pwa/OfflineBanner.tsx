@@ -33,7 +33,7 @@ export function OfflineBanner() {
   return (
     <div role="status">
       {!online && (
-        <p className="fixed inset-x-0 top-0 z-[55] flex h-9 items-center justify-center border-b border-rule-strong bg-ink px-2 text-center text-xs font-medium text-paper sm:text-sm">
+        <p className="fixed inset-x-0 top-0 z-[55] flex h-[var(--strip)] items-center justify-center border-b border-rule-strong bg-ink px-2 pt-[env(safe-area-inset-top)] text-center text-xs font-medium text-paper sm:text-sm">
           Bạn đang ngoại tuyến. Kết nối mạng để học tiếp.
         </p>
       )}
