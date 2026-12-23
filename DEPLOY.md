@@ -14,7 +14,7 @@ Chỉ container `web` mở cổng ra ngoài. `api`, `db` và `voicevox` chỉ n�
 
 | File | Dùng để |
 |---|---|
-| `docker-compose.yml` | khai báo 5 service: `db`, `migrate` (chạy migration rồi thoát), `voicevox` (tạo âm thanh), `api`, `web` |
+| `docker-compose.yml` | khai báo 5 service: `db`, `migrate` (chạy migration rồi thoát), `voicevox` (tạo âm thanh, chỉ chạy khi gọi), `api`, `web` |
 | `.env.example` | mẫu biến môi trường (chép thành `.env`) |
 | `vocabulary_japan_be/Dockerfile` | image API |
 | `vocabulary_japan_fe/Dockerfile` | image web: build frontend, phục vụ bằng Caddy |
@@ -108,7 +108,7 @@ docker compose ps
 
 Lần đầu mất vài phút để build. Compose lần lượt khởi động `db`, chạy `migrate` (tạo bảng, rồi container thoát với trạng thái `Exited (0)`), sau đó `api` và cuối cùng `web`. `--wait` chỉ trả về khi mọi container đã khỏe; có bước nào lỗi thì lệnh báo lỗi.
 
-Kết quả đúng: `db`, `voicevox`, `api`, `web` ở trạng thái `Up ... (healthy)` hoặc `Up`, còn `migrate` là `Exited (0)`.
+Kết quả đúng: `db`, `api`, `web` ở trạng thái `Up ... (healthy)` hoặc `Up`, còn `migrate` là `Exited (0)`. `voicevox` không tự chạy (mục "Âm thanh cách đọc").
 
 Ngay khi `web` chạy, Caddy tự xin chứng chỉ Let's Encrypt cho tên miền. Xem tiến trình:
 
@@ -160,6 +160,21 @@ Lệnh trên bỏ qua `uploads/audio` vì âm thanh tạo lại được. Khôi 
 
 Service `voicevox` đọc từng từ thành âm thanh; API đổi sang MP3 và lưu trong volume `uploads`. Engine hỏng hay bị tắt thì app vẫn chạy, file đã có vẫn nghe được. Từ mới được thử lại 3 lần trong khoảng 80 giây rồi báo Lỗi; khi engine chạy lại, bấm "Tạo âm thanh còn thiếu" để tạo lại cả những từ báo Lỗi.
 
+Engine **mặc định không chạy** vì image nặng 4,5 GB và tốn RAM. Bật trước khi tạo âm thanh (lần đầu phải tải image):
+
+```bash
+docker compose up -d voicevox
+```
+
+Tạo xong thì tắt và xóa image để lấy lại chỗ:
+
+```bash
+docker compose rm -sf voicevox
+docker rmi voicevox/voicevox_engine:cpu-0.26.2
+```
+
+Thêm từ hoặc sửa cách đọc trong lúc engine tắt thì từ đó báo Lỗi ở Quản trị → Âm thanh; lần bật engine sau, bấm "Tạo âm thanh còn thiếu".
+
 **1. Chọn giọng trước khi tạo cho cả kho.** Mặc định là 四国めたん (số 2). Xem danh sách giọng và số của từng kiểu giọng:
 
 ```bash
@@ -168,7 +183,7 @@ docker compose exec api node -e "fetch('http://voicevox:50021/speakers').then(r 
 
 Vào Quản trị → Âm thanh, tạo thử khoảng 20 từ rồi nghe. Đọc điều khoản chính thức của giọng (liên kết ở https://voicevox.hiroshiba.jp) trước khi dùng. Đổi giọng thì đặt `VOICEVOX_SPEAKER` và `VOICEVOX_CREDIT` trong `.env`, chạy `docker compose up -d --wait`, rồi bấm "Tạo âm thanh còn thiếu": từ đã tạo bằng giọng cũ cũng được tạo lại.
 
-**2. Tạo cho cả kho:** Quản trị → Âm thanh → "Tạo âm thanh còn thiếu". Việc chạy nền lần lượt từng từ; khởi động lại server thì chạy tiếp. Trong lúc chạy, xem RAM bằng `docker stats`: engine chạy thường trực, nên đo thực tế rồi quyết định có cần thêm RAM hay không.
+**2. Tạo cho cả kho:** Quản trị → Âm thanh → "Tạo âm thanh còn thiếu". Việc chạy nền lần lượt từng từ; khởi động lại server thì chạy tiếp. Trong lúc chạy, xem RAM bằng `docker stats`: đo thực tế rồi quyết định có cần thêm RAM hay không.
 
 **3. Từ báo Lỗi:** xem lý do ngay trong bảng và `docker compose logs voicevox`, sửa xong bấm Tạo lại.
 

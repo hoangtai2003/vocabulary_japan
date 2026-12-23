@@ -76,6 +76,9 @@ services:
   voicevox:
     image: voicevox/voicevox_engine:cpu-0.26.2
     restart: unless-stopped
+    # Mặc định không tải, không chạy (image 4,5 GB, tốn RAM). Khi cần tạo âm thanh:
+    #   docker compose up -d voicevox      (xong thì tắt, xem DEPLOY.md mục "Âm thanh cách đọc")
+    profiles: ['audio']
 
   web:
     image: jpvocab-web
